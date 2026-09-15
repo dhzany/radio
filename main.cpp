@@ -1,75 +1,128 @@
+#include <chrono>
+#include <cstdlib>
 #include <iostream>
+#include <memory>
+#include <stdexcept>
+#include <vector>
+
+#ifdef _WIN32
+#include <windows.h>
+#endif
+
+#include "AppConfig.h"
 #include "SEI.h"
 
-int main() {
+int main(int argc, char* argv[]) {
+#ifdef _WIN32
+	SetConsoleOutputCP(CP_UTF8);
+#endif
 
-	uint32_t sampRate = 0;//ÊäÈë£¬²ÉÑùÂÊ£¬           
-	uint8_t* ifData = nullptr;//ÊäÈë£¬Êı¾İµØÖ·
-	uint32_t dataLen = 0;//ÊäÈë£¬Êı¾İ³¤¶È	
-	uint8_t* modeLib = nullptr;//ÊäÈë£¬Ä£ĞÍ¿âµØÖ·
-	uint32_t modelLibLen;//ÊäÈë£¬Ä£ĞÍ¿â³¤¶È
-	uint16_t signalNo = 0;//ÊäÈë£¬¸öÌå±àºÅ£¬         
-	uint16_t pulseSeqNum = 0;//ÊäÈë£¬Âö³åĞòºÅ£¬      
-	//uint16_t* pulseMop = nullptr;//ÊäÈë£¬ÂöÄÚµ÷ÖÆ²ÎÊıÀàĞÍ   
-	char* idName = new char[20];//Êä³ö£¬Âö³åÊ¶±ğ½á¹û            
-	uint16_t* pulseCon = new uint16_t;//Êä³ö£¬Âö³å¿ÉĞÅ¶È        
-	uint16_t* sigCon = nullptr;//Êä³ö£¬¸öÌå¿ÉĞÅ¶È   
+	// ==================== ç”¨æˆ·é…ç½®åŒº ====================
+	// ä¿®æ”¹ä¸‹é¢å››é¡¹å³å¯æ›´æ¢æ¨¡å‹ã€æ•°æ®ç›®å½•å’Œå¤„ç†æ–‡ä»¶èŒƒå›´ã€‚
+	ProgramConfig config{
+		R"(D:\ç ”ç©¶æ‰€æ•°æ®å¤„ç†\SEIClassification_1.0\ModelSave\BIN\model_params_0324_LFM_high.bin)",
+		R"(C:\Users\dhzan\Desktop\test\LFM\24004)",
+		1,   //èµ·å§‹ç¼–å·
+		14    //ç»ˆæ­¢ç¼–å·
+	};
+	// ====================================================
+	std::string configError;
+	if (!parseCommandLine(argc, argv, config, configError)) {
+		std::cerr << "é…ç½®é”™è¯¯: " << configError << std::endl;
+		return EXIT_FAILURE;
+	}
 
-	uint16_t* pulseMop = new uint16_t;
-	*pulseMop = 3;
+	uint32_t sampRate = 0; // è¾“å…¥ï¼Œé‡‡æ ·ç‡
+	uint16_t signalNo = 0; // è¾“å…¥ï¼Œä¸ªä½“ç¼–å·
+	uint16_t pulseSeqNum = 0; // è¾“å…¥ï¼Œè„‰å†²åºå·
+	std::unique_ptr<uint16_t> pulseMop(new uint16_t(3)); // è¾“å…¥ï¼Œè„‰å†…è°ƒåˆ¶å‚æ•°ç±»å‹
+	std::unique_ptr<char[]> idName(new char[20]{}); // è¾“å‡ºï¼Œè„‰å†²è¯†åˆ«ç»“æœ
+	std::unique_ptr<uint16_t> pulseCon(new uint16_t(0)); // è¾“å‡ºï¼Œè„‰å†²å¯ä¿¡åº¦
+	uint16_t* sigCon = nullptr; // è¾“å‡ºï¼Œä¸ªä½“å¯ä¿¡åº¦
 
-
-
-	std::string file_path_model = "D:\\×ÀÃæ\\PyToC\\model_params_0509.bin";
-
+	uint32_t modelLibLen = 0;
+	std::unique_ptr<uint8_t[]> modeLib;
 	try {
-		// ´ÓÎÄ¼ş¼ÓÔØµ½ÄÚ´æ
-		modeLib = load_file_to_memory(file_path_model, modelLibLen);
+		modeLib.reset(load_file_to_memory(config.modelPath, modelLibLen));
 	}
 	catch (const std::runtime_error& e) {
-		std::cerr << "Error: " << e.what() << std::endl;
+		std::cerr << "æ¨¡å‹æ–‡ä»¶åŠ è½½å¤±è´¥ [" << config.modelPath << "]: "
+			<< e.what() << std::endl;
+		return EXIT_FAILURE;
 	}
 
+	if (!modeLib || modelLibLen == 0) {
+		std::cerr << "æ¨¡å‹æ–‡ä»¶ä¸ºç©ºæˆ–æ— æ³•è¯»å–: " << config.modelPath << std::endl;
+		return EXIT_FAILURE;
+	}
 
-	std::string folderPath = "D:\\×ÀÃæ\\PyToC\\data0\\";
-	// ¶¨ÒåÒª´¦ÀíµÄÎÄ¼ş±àºÅÇø¼ä
-	int startIdx = 1;  // ¿ªÊ¼±àºÅ
-	int endIdx = 7;    // ½áÊø±àºÅ
+	int processedFileCount = 0;
+	struct FileProcessingRecord {
+		std::string path;
+		std::chrono::microseconds duration;
+	};
+	std::vector<FileProcessingRecord> fileProcessingRecords;
+	const auto processingStart = std::chrono::steady_clock::now();
 
+	for (int i = config.startIndex; i <= config.endIndex; ++i) {
+		const std::string filePath = makePulseFilePath(config, i);
+		const auto fileStart = std::chrono::steady_clock::now();
+		uint32_t dataLen = 0;
+		std::unique_ptr<uint8_t[]> ifData;
 
-	// Ê¹ÓÃ for Ñ­»·Éú³ÉÎÄ¼şÂ·¾¶²¢´¦Àí
-	for (int i = startIdx; i <= endIdx; ++i) {
-		// Éú³ÉÎÄ¼şÂ·¾¶
-		std::string file_path_pulse = folderPath + "pulse_" + std::to_string(i) + ".bin";
-
-		// ¼ÓÔØÂö³åÎÄ¼şµ½ÄÚ´æ
 		try {
-			ifData = readBinaryFile(file_path_pulse, dataLen);
+			ifData.reset(readBinaryFile(filePath, dataLen));
 		}
 		catch (const std::runtime_error& e) {
-			std::cerr << "Error loading file " << file_path_pulse << ": " << e.what() << std::endl;
-			continue; // Ìø¹ı´íÎóÎÄ¼ş£¬¼ÌĞø´¦ÀíÏÂÒ»¸öÎÄ¼ş
+			std::cerr << "æ–‡ä»¶åŠ è½½å¤±è´¥ [" << filePath << "]: " << e.what() << std::endl;
+			continue;
 		}
 
+		if (!ifData || dataLen == 0) {
+			std::cerr << "è·³è¿‡ç©ºæ–‡ä»¶æˆ–æ— æ³•è¯»å–çš„æ–‡ä»¶: " << filePath << std::endl;
+			continue;
+		}
 
+		try {
+			RadarSignalSEI(
+				sampRate,
+				ifData.get(),
+				dataLen,
+				modeLib.get(),
+				modelLibLen,
+				signalNo,
+				pulseSeqNum,
+				pulseMop.get(),
+				idName.get(),
+				pulseCon.get(),
+				sigCon);
+		}
+		catch (const std::exception& e) {
+			std::cerr << "å¤„ç†æ–‡ä»¶å¤±è´¥ [" << filePath << "]: " << e.what() << std::endl;
+			continue;
+		}
 
-
-		// ´¦ÀíĞÅºÅ
-		RadarSignalSEI(sampRate, ifData, dataLen, modeLib, modelLibLen, signalNo, pulseSeqNum, pulseMop, idName, pulseCon, sigCon);
-
-		// Êä³ö½á¹û
-		std::cout << "Processing file: " << file_path_pulse << std::endl;
-		std::cout << "idName: " << idName << std::endl;
-		std::cout << "pulseCon: " << *pulseCon << std::endl; // Ê¾ÀıÊä³ö£¬µÚÒ»¸öÂö³åÄÚÈİ
+		const auto fileEnd = std::chrono::steady_clock::now();
+		const auto fileDuration = std::chrono::duration_cast<std::chrono::microseconds>(
+			fileEnd - fileStart);
+		fileProcessingRecords.push_back({ filePath, fileDuration });
+		std::cout << "Processing file: " << filePath << std::endl;
+		std::cout << "idName: " << idName.get() << std::endl;
+		std::cout << "pulseCon: " << *pulseCon << std::endl;
+		std::cout << "æ–‡ä»¶å¤„ç†è€—æ—¶: " << formatProcessingDuration(fileDuration) << std::endl;
 		std::cout << "-------------------------------end-------------------------------" << std::endl;
+		++processedFileCount;
 	}
 
+	const auto processingEnd = std::chrono::steady_clock::now();
+	const auto processingDuration = std::chrono::duration_cast<std::chrono::microseconds>(
+		processingEnd - processingStart);
+	std::cout << "å¤„ç†æ–‡ä»¶æ€»æ—¶é•¿: " << formatProcessingDuration(processingDuration) << std::endl;
+	std::cout << "æ¯ä¸ªæ–‡ä»¶å¤„ç†æ—¶é•¿:" << std::endl;
+	for (const auto& record : fileProcessingRecords) {
+		std::cout << record.path << ": "
+			<< formatProcessingDurationValue(record.duration) << std::endl;
+	}
 
-	delete[] idName;
-	delete[] pulseCon;
-	delete[] ifData;
-	delete[] modeLib;
-
-
-	return 0;
+	return processedFileCount > 0 ? EXIT_SUCCESS : EXIT_FAILURE;
 }

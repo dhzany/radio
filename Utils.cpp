@@ -48,7 +48,7 @@ std::vector<std::vector<std::vector<std::vector<float>>>> utils::conv2D(
 	const std::vector<std::vector<std::vector<std::vector<float>>>>& filters,
 	const std::vector<float>& biases, int padding_height, int padding_width) {
 
-	// ÏÈ¶ÔÊäÈë½øĞĞpadding
+	// å…ˆå¯¹è¾“å…¥è¿›è¡Œpadding
 	auto padded_input = padInput(input, padding_height, padding_width);
 
 	int batch_size = padded_input.size();
@@ -67,7 +67,7 @@ std::vector<std::vector<std::vector<std::vector<float>>>> utils::conv2D(
 		std::vector<std::vector<std::vector<float>>>(output_channels,
 			std::vector<std::vector<float>>(output_height, std::vector<float>(output_width, 0.0f))));
 
-	// ¾í»ı²Ù×÷
+	// å·ç§¯æ“ä½œ
 	for (int b = 0; b < batch_size; ++b) {
 		for (int oc = 0; oc < output_channels; ++oc) {
 			for (int oh = 0; oh < output_height; ++oh) {
@@ -91,25 +91,25 @@ std::vector<std::vector<std::vector<std::vector<float>>>> utils::conv2D(
 	return output;
 }
 
-// Æ½¾ù³Ø»¯²ãÇ°Ïò´«²¥
+// å¹³å‡æ± åŒ–å±‚å‰å‘ä¼ æ’­
 std::vector<std::vector<std::vector<std::vector<float>>>> utils::avgPool(
 	const std::vector<std::vector<std::vector<std::vector<float>>>>& input,
 	int pool_height, int pool_width) {
 
-	int batch_size = input.size();  // ÅúÁ¿´óĞ¡
-	int input_channels = input[0].size();  // ÊäÈëÍ¨µÀÊı
-	int input_height = input[0][0].size();  // ÊäÈë¸ß¶È
-	int input_width = input[0][0][0].size();  // ÊäÈë¿í¶È
+	int batch_size = input.size();  // æ‰¹é‡å¤§å°
+	int input_channels = input[0].size();  // è¾“å…¥é€šé“æ•°
+	int input_height = input[0][0].size();  // è¾“å…¥é«˜åº¦
+	int input_width = input[0][0][0].size();  // è¾“å…¥å®½åº¦
 
-	int output_height = input_height / pool_height;  // Êä³ö¸ß¶È
-	int output_width = input_width / pool_width;  // Êä³ö¿í¶È
+	int output_height = input_height / pool_height;  // è¾“å‡ºé«˜åº¦
+	int output_width = input_width / pool_width;  // è¾“å‡ºå®½åº¦
 
-	// ³õÊ¼»¯Êä³öÕÅÁ¿
+	// åˆå§‹åŒ–è¾“å‡ºå¼ é‡
 	std::vector<std::vector<std::vector<std::vector<float>>>> output(batch_size,
 		std::vector<std::vector<std::vector<float>>>(input_channels,
 			std::vector<std::vector<float>>(output_height, std::vector<float>(output_width, 0.0f))));
 
-	// Ö´ĞĞÆ½¾ù³Ø»¯²Ù×÷
+	// æ‰§è¡Œå¹³å‡æ± åŒ–æ“ä½œ
 	for (int b = 0; b < batch_size; ++b) {
 		for (int c = 0; c < input_channels; ++c) {
 			for (int oh = 0; oh < output_height; ++oh) {
@@ -117,12 +117,12 @@ std::vector<std::vector<std::vector<std::vector<float>>>> utils::avgPool(
 					float sum = 0.0f;
 					for (int kh = 0; kh < pool_height; ++kh) {
 						for (int kw = 0; kw < pool_width; ++kw) {
-							int ih = oh * pool_height + kh;  // ¶ÔÓ¦µÄÊäÈë¸ß¶ÈË÷Òı
-							int iw = ow * pool_width + kw;  // ¶ÔÓ¦µÄÊäÈë¿í¶ÈË÷Òı
-							sum += input[b][c][ih][iw];  // ÀÛ¼Ó³Ø»¯´°¿ÚÄÚµÄÖµ
+							int ih = oh * pool_height + kh;  // å¯¹åº”çš„è¾“å…¥é«˜åº¦ç´¢å¼•
+							int iw = ow * pool_width + kw;  // å¯¹åº”çš„è¾“å…¥å®½åº¦ç´¢å¼•
+							sum += input[b][c][ih][iw];  // ç´¯åŠ æ± åŒ–çª—å£å†…çš„å€¼
 						}
 					}
-					output[b][c][oh][ow] = sum / (pool_height * pool_width);  // ¼ÆËãÆ½¾ùÖµ
+					output[b][c][oh][ow] = sum / (pool_height * pool_width);  // è®¡ç®—å¹³å‡å€¼
 				}
 			}
 		}
@@ -131,7 +131,7 @@ std::vector<std::vector<std::vector<std::vector<float>>>> utils::avgPool(
 	return output;
 }
 
-// Õ¹Æ½²ã (½«4D TensorÕ¹Æ½Îª2D Tensor)
+// å±•å¹³å±‚ (å°†4D Tensorå±•å¹³ä¸º2D Tensor)
 std::vector<float> utils::flatten(const std::vector<std::vector<std::vector<std::vector<float>>>>& input) {
 	std::vector<float> output;
 	for (const auto& batch : input) {
@@ -144,7 +144,7 @@ std::vector<float> utils::flatten(const std::vector<std::vector<std::vector<std:
 	return output;
 }
 
-// ¼¤»îº¯ÊıReLU
+// æ¿€æ´»å‡½æ•°ReLU
 float utils::relu(float x) {
 	return MY_MAX(0.0, x);
 }
@@ -170,18 +170,18 @@ int utils::softmax(const std::vector<float>& output, float*prob) {
 }
 
 uint32_t utils::analysis_model_info(const uint8_t* data, uint32_t length, uint32_t flag) {
-	// ÕÒµ½¶ÔÓ¦Ä£ĞÍ±êÖ¾ËùÔÚµÄÆğÊ¼Î»ÖÃ
+	// æ‰¾åˆ°å¯¹åº”æ¨¡å‹æ ‡å¿—æ‰€åœ¨çš„èµ·å§‹ä½ç½®
 	uint32_t position = 0;
-	// ±éÀúÄÚ´æÖĞµÄÊı¾İ
+	// éå†å†…å­˜ä¸­çš„æ•°æ®
 	while (position + sizeof(uint32_t) <= length) {
 		uint32_t current_flag;
 		std::memcpy(&current_flag, data + position, sizeof(current_flag));
 
-		position += sizeof(uint32_t);  // ¸üĞÂµ±Ç°Î»ÖÃ
-		// ¼ì²éÊÇ·ñµÈÓÚÄ¿±ê±êÖ¾
+		position += sizeof(uint32_t);  // æ›´æ–°å½“å‰ä½ç½®
+		// æ£€æŸ¥æ˜¯å¦ç­‰äºç›®æ ‡æ ‡å¿—
 		if (current_flag == flag) {
 			//std::cout << "Found model start at memory position: " << position << std::endl;
-			return position;  // ·µ»ØÄ£ĞÍÆğÊ¼Î»ÖÃ
+			return position;  // è¿”å›æ¨¡å‹èµ·å§‹ä½ç½®
 		}
 	}
 
@@ -192,24 +192,24 @@ std::vector<uint32_t> utils::analysis_model_info1(const uint8_t* data, uint32_t 
 	std::vector<uint32_t> positions;
 	uint32_t position = 0;
 
-	// ±éÀúÄÚ´æÖĞµÄÊı¾İ
+	// éå†å†…å­˜ä¸­çš„æ•°æ®
 	while (position + sizeof(uint32_t) <= length) {
 		uint32_t current_flag;
 		std::memcpy(&current_flag, data + position, sizeof(current_flag));
 
-		// ¼ì²éÊÇ·ñµÈÓÚÄ¿±ê±êÖ¾
+		// æ£€æŸ¥æ˜¯å¦ç­‰äºç›®æ ‡æ ‡å¿—
 		if (current_flag == flag) {
-			positions.push_back(position + 4);  // ±£´æÆ¥ÅäµÄÆğÊ¼Î»ÖÃ
+			positions.push_back(position + 4);  // ä¿å­˜åŒ¹é…çš„èµ·å§‹ä½ç½®
 		}
 
-		position += 1;  // ¸üĞÂµ±Ç°Î»ÖÃ
+		position += 1;  // æ›´æ–°å½“å‰ä½ç½®
 	}
 
 	if (positions.empty()) {
 		throw std::runtime_error("Target model flag not found in memory data");
 	}
 
-	return positions;  // ·µ»Ø°üº¬ËùÓĞÆ¥ÅäÎ»ÖÃµÄÏòÁ¿
+	return positions;  // è¿”å›åŒ…å«æ‰€æœ‰åŒ¹é…ä½ç½®çš„å‘é‡
 }
 
 
@@ -238,7 +238,7 @@ uint32_t utils::upgrade_layer_size(const uint8_t*data, uint32_t& model_current_p
 		layer_sizes.find(bn_bias_name)->second = bias_size;
 		model_current_position += sizeof(bias_size);
 	}
-	//¼ÓÔØÈ«Á¬½Ó²ã
+	//åŠ è½½å…¨è¿æ¥å±‚
 	//fc1
 	for (size_t i = 1; i < 3; ++i) {
 		uint32_t weight_size = 0;
@@ -252,7 +252,7 @@ uint32_t utils::upgrade_layer_size(const uint8_t*data, uint32_t& model_current_p
 		layer_sizes.find(fc_bias_name)->second = bias_size;
 		model_current_position += sizeof(bias_size);
 	}
-	// ¼ÓÔØbatchnormµÄmeanºÍvar
+	// åŠ è½½batchnormçš„meanå’Œvar
 	for (size_t i = 0; i < 4; ++i) {
 		unsigned short bias_size = 0;
 		std::string bn_mean_name = "batchnorm" + std::to_string(i) + "_mean";
@@ -275,7 +275,7 @@ uint32_t utils::upgrade_layer_size(const uint8_t*data, uint32_t& model_current_p
 
 
 
-// ¼ÓÔØÈ¨ÖØºÍÆ«ÖÃµÄº¯Êı
+// åŠ è½½æƒé‡å’Œåç½®çš„å‡½æ•°
 void utils::loadWeightsOrBiases(const std::string& filename, std::vector<float>& params) {
 	std::ifstream file(filename);
 	if (!file.is_open()) {
@@ -290,7 +290,7 @@ void utils::loadWeightsOrBiases(const std::string& filename, std::vector<float>&
 	file.close();
 }
 void utils::loadWeightsOrBiases(const std::vector<float>& all_params, size_t& current_position, size_t num, std::vector<float>& params) {
-	// ¼ì²éÊÇ·ñ»¹ÓĞ×ã¹»µÄÔªËØ
+	// æ£€æŸ¥æ˜¯å¦è¿˜æœ‰è¶³å¤Ÿçš„å…ƒç´ 
 	if (current_position + num > all_params.size()) {
 		std::cerr << "Error: Not enough elements in all_params to extract " << std::endl;
 	}
@@ -303,13 +303,13 @@ void utils::loadWeightsOrBiases(const std::vector<float>& all_params, size_t& cu
 void utils::printDimensions(const std::vector<std::vector<std::vector<std::vector<float>>>>& vec) {
 	std::cout << "Dimensions: ";
 
-	std::cout << vec.size() << " x ";  // µÚÒ»Î¬¶È
+	std::cout << vec.size() << " x ";  // ç¬¬ä¸€ç»´åº¦
 	if (!vec.empty()) {
-		std::cout << vec[0].size() << " x ";  // µÚ¶şÎ¬¶È
+		std::cout << vec[0].size() << " x ";  // ç¬¬äºŒç»´åº¦
 		if (!vec[0].empty()) {
-			std::cout << vec[0][0].size() << " x ";  // µÚÈıÎ¬¶È
+			std::cout << vec[0][0].size() << " x ";  // ç¬¬ä¸‰ç»´åº¦
 			if (!vec[0][0].empty()) {
-				std::cout << vec[0][0][0].size();  // µÚËÄÎ¬¶È
+				std::cout << vec[0][0][0].size();  // ç¬¬å››ç»´åº¦
 			}
 		}
 	}

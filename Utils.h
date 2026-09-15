@@ -6,11 +6,11 @@
 #include <string>
 #include "dirent.h"
 #include <vector>
-#include <cstring>  // ¶ÔÓ¦ memcpy
-#include <cmath>    // ¶ÔÓ¦ sqrt
+#include <cstring>  // å¯¹åº” memcpy
+#include <cmath>    // å¯¹åº” sqrt
 
 namespace utils {
-	// È«Á¬½Ó²ãÇ°Ïò´«²¥
+	// å…¨è¿æ¥å±‚å‰å‘ä¼ æ’­
 	std::vector<float> fullyConnected(const std::vector<float>& input,
 		const std::vector<std::vector<float>>& weights,
 		const std::vector<float>& biases);
@@ -23,26 +23,26 @@ namespace utils {
 		const std::vector<std::vector<std::vector<std::vector<float>>>>& filters,
 		const std::vector<float>& biases, int padding_height, int padding_width);
 
-	// Æ½¾ù³Ø»¯²ãÇ°Ïò´«²¥
+	// å¹³å‡æ± åŒ–å±‚å‰å‘ä¼ æ’­
 	std::vector<std::vector<std::vector<std::vector<float>>>> avgPool(
 		const std::vector<std::vector<std::vector<std::vector<float>>>>& input,
 		int pool_height, int pool_width);
-	// Õ¹Æ½²ã (½«4D TensorÕ¹Æ½Îª2D Tensor)
+	// å±•å¹³å±‚ (å°†4D Tensorå±•å¹³ä¸º2D Tensor)
 	std::vector<float> flatten(const std::vector<std::vector<std::vector<std::vector<float>>>>& input);
-	// ¼¤»îº¯ÊıReLU
+	// æ¿€æ´»å‡½æ•°ReLU
 	float relu(float x);
 
 	// SoftMax
 	int softmax(const std::vector<float>& output, float*prob = nullptr);
 
-	//Ñ°ÕÒ¶ÔÓ¦Ä£ĞÍ
+	//å¯»æ‰¾å¯¹åº”æ¨¡å‹
 	std::vector<uint32_t> analysis_model_info1(const uint8_t* data, uint32_t length, uint32_t flag);
 	uint32_t analysis_model_info(const uint8_t* data, uint32_t length, uint32_t flag);
-	//¸üĞÂÄ£ĞÍ²ÎÊı
+	//æ›´æ–°æ¨¡å‹å‚æ•°
 	uint32_t upgrade_layer_size(const uint8_t*data, uint32_t& model_current_position);
 
 
-	// ¼ÓÔØÈ¨ÖØºÍÆ«ÖÃµÄº¯Êı
+	// åŠ è½½æƒé‡å’Œåç½®çš„å‡½æ•°
 	void loadWeightsOrBiases(const std::string& filename, std::vector<float>& params);
 	void loadWeightsOrBiases(const std::vector<float>& filename, size_t& current_position, size_t num, std::vector<float>& params);
 	void printDimensions(const std::vector<std::vector<std::vector<std::vector<float>>>>& vec);

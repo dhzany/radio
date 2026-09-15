@@ -14,7 +14,7 @@
 #include "Simulation.h"
 #include <chrono>
 
-//≤π¬Î¥¶¿Ì
+//Ë°•Á†ÅÂ§ÑÁêÜ
 void adjustPulses(PulseData& pulseData);
 //void RadarSignalSEI(uint32_t sampRate, uint8_t* ifData, uint32_t dataLen, uint8_t* modeLib, uint32_t modelLibLen, uint16_t signalNo, uint16_t pulseSeqNum, uint16_t* pulseMop, char* idName, uint16_t* pulseCon, uint16_t* sigCon);
 void RadarSignalSEI(uint32_t sampRate, uint8_t* ifData, uint32_t dataLen, uint8_t* modeLib, uint32_t modelLibLen, uint16_t signalNo, uint16_t pulseSeqNum, uint16_t* pulseMop, char* idName, uint16_t* pulseCon, uint16_t* sigCon);

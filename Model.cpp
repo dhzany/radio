@@ -4,23 +4,23 @@
 
 using namespace utils;
 
-// Ä£ĞÍ³õÊ¼»¯
+// æ¨¡å‹åˆå§‹åŒ–
 CNNModel::CNNModel(const std::vector<std::pair<int, int>>& conv_archs, int num_classes, int fc1_in_channel, int fc1_out_channel, int input_channels)
 	: conv_arch(conv_archs), input_channels(input_channels) {
 
-	// ³õÊ¼»¯¾í»ı²ã²ÎÊı
+	// åˆå§‹åŒ–å·ç§¯å±‚å‚æ•°
 	initConvLayers();
 
-	// ³õÊ¼»¯È«Á¬½Ó²ã²ÎÊı
+	// åˆå§‹åŒ–å…¨è¿æ¥å±‚å‚æ•°
 	fc1_weights = std::vector<std::vector<float>>(fc1_out_channel, std::vector<float>(fc1_in_channel));
 	fc1_biases = std::vector<float>(fc1_out_channel);
 	fc2_weights = std::vector<std::vector<float>>(num_classes, std::vector<float>(fc1_out_channel));
 	fc2_biases = std::vector<float>(num_classes);
 
-	// Ëæ»ú³õÊ¼»¯È«Á¬½Ó²ãÈ¨ÖØ
+	// éšæœºåˆå§‹åŒ–å…¨è¿æ¥å±‚æƒé‡
 	initFullyConnectedLayers();
 }
-// Ç°Ïò´«²¥
+// å‰å‘ä¼ æ’­
 std::vector<float> CNNModel::forward(const std::vector<std::vector<std::vector<std::vector<float>>>>& input) {
 	auto x = convForward(input);
 	x = avgPool(x, 1, 16);
@@ -30,22 +30,22 @@ std::vector<float> CNNModel::forward(const std::vector<std::vector<std::vector<s
 	auto fc2_output = fullyConnected(relu_output, fc2_weights, fc2_biases);
 	return fc2_output;
 }
-// ¼ÓÔØ²ÎÊı
+// åŠ è½½å‚æ•°
 void CNNModel::load_params(const uint8_t* data, uint32_t length) {
-	// ´ÓÄÚ´æÖĞ¶ÁÈ¡²ÎÊıµ½model_params
+	// ä»å†…å­˜ä¸­è¯»å–å‚æ•°åˆ°model_params
 	std::vector<float> model_params;
 	size_t num_elements = length / sizeof(float);
 	model_params.resize(num_elements);
 	std::memcpy(model_params.data(), data, length);
 
 	size_t current_position = 0;
-	// ¼ÓÔØ¾í»ı²ãºÍbatchnorm2d
+	// åŠ è½½å·ç§¯å±‚å’Œbatchnorm2d
 	for (size_t i = 0; i < conv_filters.size(); ++i) {
 		std::vector<float> conv_weight;
 		std::vector<float> conv_bias;
 		std::vector<float> bn_weight;
 		std::vector<float> bn_bias;
-		//Ä£ĞÍ²ÎÊıÃû³Æ
+		//æ¨¡å‹å‚æ•°åç§°
 			// convlayer
 		std::string conv_weight_name = "conv" + std::to_string(i) + "_weight";
 		std::string conv_bias_name = "conv" + std::to_string(i) + "_bias";
@@ -53,19 +53,19 @@ void CNNModel::load_params(const uint8_t* data, uint32_t length) {
 		std::string bn_weight_name = "batchnorm" + std::to_string(i) + "_weight";
 		std::string bn_bias_name = "batchnorm" + std::to_string(i) + "_bias";
 
-		//»ñÈ¡È¨ÖØ³¤¶È
+		//è·å–æƒé‡é•¿åº¦
 		size_t conv_weight_num = layer_sizes.find(conv_weight_name)->second;
 		size_t conv_bias_num = layer_sizes.find(conv_bias_name)->second;
 		size_t bn_weight_num = layer_sizes.find(bn_weight_name)->second;
 		size_t bn_bias_num = layer_sizes.find(bn_bias_name)->second;
-		//¶ÁÈ¡È¨ÖØºÍÆ«ÖÃ
+		//è¯»å–æƒé‡å’Œåç½®
 			//load convlayer
 		loadWeightsOrBiases(model_params, current_position, conv_weight_num, conv_weight);
 		loadWeightsOrBiases(model_params, current_position, conv_bias_num, conv_bias);
 		//load bnlayer
 		loadWeightsOrBiases(model_params, current_position, bn_weight_num, bn_weight);
 		loadWeightsOrBiases(model_params, current_position, bn_bias_num, bn_bias);
-		//¼ÓÔØÈ¨ÖØºÍÆ«ÖÃ
+		//åŠ è½½æƒé‡å’Œåç½®
 			//load convlayer
 		setConvLayerWeights(conv_filters[i], conv_weight);
 		setConvLayerBiases(conv_biases[i], conv_bias);
@@ -73,22 +73,22 @@ void CNNModel::load_params(const uint8_t* data, uint32_t length) {
 		setBNLayerWeights(bn_gammas[i], bn_weight);
 		setBNLayerBiases(bn_betas[i], bn_bias);
 	}
-	//¼ÓÔØÈ«Á¬½Ó²ã
+	//åŠ è½½å…¨è¿æ¥å±‚
 	//fc1
 	for (size_t i = 1; i < 3; ++i) {
 		std::vector<float> fc_weight;
 		std::vector<float> fc_bias;
-		//Ä£ĞÍ²ÎÊıÎ»ÖÃ
+		//æ¨¡å‹å‚æ•°ä½ç½®
 		std::string fc_weight_name = "fc" + std::to_string(i) + "_weight";
 		std::string fc_bias_name = "fc" + std::to_string(i) + "_bias";
 
 		size_t fc_weight_num = layer_sizes.find(fc_weight_name)->second;
 		size_t fc_bias_num = layer_sizes.find(fc_bias_name)->second;
 
-		//¶ÁÈ¡È¨ÖØºÍÆ«ÖÃ
+		//è¯»å–æƒé‡å’Œåç½®
 		loadWeightsOrBiases(model_params, current_position, fc_weight_num, fc_weight);
 		loadWeightsOrBiases(model_params, current_position, fc_bias_num, fc_bias);
-		//¼ÓÔØÈ«Á¬½Ó²ã²ÎÊı
+		//åŠ è½½å…¨è¿æ¥å±‚å‚æ•°
 		if (i == 1) {
 			setFullyConnectedLayerWeights(fc1_weights, fc_weight);
 			setFullyConnectedLayerBiases(fc1_biases, fc_bias);
@@ -98,7 +98,7 @@ void CNNModel::load_params(const uint8_t* data, uint32_t length) {
 			setFullyConnectedLayerBiases(fc2_biases, fc_bias);
 		}
 	}
-	// ¼ÓÔØbatchnormµÄmeanºÍvar
+	// åŠ è½½batchnormçš„meanå’Œvar
 	for (size_t i = 0; i < bn_means.size(); ++i) {
 		std::vector<float> bn_mean;
 		std::vector<float> bn_var;
@@ -112,12 +112,12 @@ void CNNModel::load_params(const uint8_t* data, uint32_t length) {
 		setBNLayerVars(bn_vars[i], bn_var);
 	}
 }
-// ³õÊ¼»¯¾í»ı²ã
+// åˆå§‹åŒ–å·ç§¯å±‚
 void CNNModel::initConvLayers() {
 	for (const auto& conv : conv_arch) {
 		int num_convs = conv.first;
 		int out_channels = conv.second;
-		for (int i = 0; i < num_convs; ++i) {  // ´´½¨num_convs¸ö¾í»ı²ã
+		for (int i = 0; i < num_convs; ++i) {  // åˆ›å»ºnum_convsä¸ªå·ç§¯å±‚
 			std::vector<std::vector<std::vector<std::vector<float>>>> filter_group;
 			for (int oc = 0; oc < out_channels; ++oc) {
 				std::vector<std::vector<std::vector<float>>> filter;
@@ -128,7 +128,7 @@ void CNNModel::initConvLayers() {
 			}
 			conv_filters.push_back(filter_group);
 			conv_biases.push_back(std::vector<float>(out_channels, 0.0f));
-			//´´½¨BatchNormµÄweightºÍbias
+			//åˆ›å»ºBatchNormçš„weightå’Œbias
 			bn_gammas.push_back(std::vector<float>(out_channels, 0.0f));
 			bn_betas.push_back(std::vector<float>(out_channels, 0.0f));
 			bn_means.push_back(std::vector<float>(out_channels, 0.0f));
@@ -138,7 +138,7 @@ void CNNModel::initConvLayers() {
 		}
 	}
 }
-// ³õÊ¼»¯È«Á¬½Ó²ã
+// åˆå§‹åŒ–å…¨è¿æ¥å±‚
 void CNNModel::initFullyConnectedLayers() {
 	for (auto& row : fc1_weights) {
 		for (auto& weight : row) {
@@ -158,7 +158,7 @@ void CNNModel::initFullyConnectedLayers() {
 	}
 }
 
-// ÉèÖÃ¾í»ı²ãÈ¨ÖØ
+// è®¾ç½®å·ç§¯å±‚æƒé‡
 void CNNModel::setConvLayerWeights(std::vector<std::vector<std::vector<std::vector<float>>>>& filters, const std::vector<float>& weights) {
 	int index = 0;
 	for (int oc = 0; oc < filters.size(); ++oc) {
@@ -172,32 +172,32 @@ void CNNModel::setConvLayerWeights(std::vector<std::vector<std::vector<std::vect
 	}
 }
 
-// ÉèÖÃ¾í»ı²ãÆ«ÖÃ
+// è®¾ç½®å·ç§¯å±‚åç½®
 void CNNModel::setConvLayerBiases(std::vector<float>& biases, const std::vector<float>& loaded_biases) {
 	biases = loaded_biases;
 }
 
-// ÉèÖÃBN²ãÈ¨ÖØ
+// è®¾ç½®BNå±‚æƒé‡
 void CNNModel::setBNLayerWeights(std::vector<float>& weights, const std::vector<float>& loaded_weights) {
 	weights = loaded_weights;
 }
 
-// ÉèÖÃBN²ãÆ«ÖÃ
+// è®¾ç½®BNå±‚åç½®
 void CNNModel::setBNLayerBiases(std::vector<float>& biases, const std::vector<float>& loaded_biases) {
 	biases = loaded_biases;
 }
 
-// ÉèÖÃBN²ãÆ«ÖÃ
+// è®¾ç½®BNå±‚åç½®
 void CNNModel::setBNLayerMeans(std::vector<float>& means, const std::vector<float>& loaded_means) {
 	means = loaded_means;
 }
 
-// ÉèÖÃBN²ãÆ«ÖÃ
+// è®¾ç½®BNå±‚åç½®
 void CNNModel::setBNLayerVars(std::vector<float>& vars, const std::vector<float>& loaded_vars) {
 	vars = loaded_vars;
 }
 
-// ÉèÖÃÈ«Á¬½Ó²ãÈ¨ÖØ
+// è®¾ç½®å…¨è¿æ¥å±‚æƒé‡
 void CNNModel::setFullyConnectedLayerWeights(std::vector<std::vector<float>>& weights, const std::vector<float>& loaded_weights) {
 	int index = 0;
 	for (int i = 0; i < weights.size(); ++i) {
@@ -207,46 +207,46 @@ void CNNModel::setFullyConnectedLayerWeights(std::vector<std::vector<float>>& we
 	}
 }
 
-// ÉèÖÃÈ«Á¬½Ó²ãÆ«ÖÃ
+// è®¾ç½®å…¨è¿æ¥å±‚åç½®
 void CNNModel::setFullyConnectedLayerBiases(std::vector<float>& biases, const std::vector<float>& loaded_biases) {
 	biases = loaded_biases;
 }
-// ¾í»ı²ãÇ°Ïò
+// å·ç§¯å±‚å‰å‘
 std::vector<std::vector<std::vector<std::vector<float>>>> CNNModel::convForward(
 	const std::vector<std::vector<std::vector<std::vector<float>>>>& input) {
 
 	auto x = input;
 	for (size_t i = 0; i < conv_filters.size(); ++i) {
 		x = conv2D(x, conv_filters[i], conv_biases[i], 0, 1);
-		// Batch Normalization ²Ù×÷
+		// Batch Normalization æ“ä½œ
 		x = batchNorm2d(x, bn_gammas[i], bn_betas[i], bn_means[i], bn_vars[i]);
-		// ReLU ¼¤»îº¯Êı
+		// ReLU æ¿€æ´»å‡½æ•°
 		x = reluLayer(x);
 		if (i != 0) {
-			x = maxPool(x, 1, 2); // ³Ø»¯
+			x = maxPool(x, 1, 2); // æ± åŒ–
 		}
 	}
 	return x;
 }
-// Åú¹éÒ»»¯º¯ÊıÇ°Ïò
+// æ‰¹å½’ä¸€åŒ–å‡½æ•°å‰å‘
 std::vector<std::vector<std::vector<std::vector<float>>>> CNNModel::batchNorm2d(
 	const std::vector<std::vector<std::vector<std::vector<float>>>>& input,
-	const std::vector<float>& gamma,  // ¶ÔÓ¦ weight
+	const std::vector<float>& gamma,  // å¯¹åº” weight
 	const std::vector<float>& beta,
 	const std::vector<float>& mean,
-	const std::vector<float>& variance) { // ¶ÔÓ¦ bias
+	const std::vector<float>& variance) { // å¯¹åº” bias
 
 	int batch_size = input.size();
 	int channels = input[0].size();
 	int height = input[0][0].size();
 	int width = input[0][0][0].size();
 
-	// ³õÊ¼»¯Êä³öÕÅÁ¿
+	// åˆå§‹åŒ–è¾“å‡ºå¼ é‡
 	std::vector<std::vector<std::vector<std::vector<float>>>> output(batch_size,
 		std::vector<std::vector<std::vector<float>>>(channels,
 			std::vector<std::vector<float>>(height, std::vector<float>(width, 0.0f))));
 
-	// Ö´ĞĞÅú¹éÒ»»¯²Ù×÷
+	// æ‰§è¡Œæ‰¹å½’ä¸€åŒ–æ“ä½œ
 	for (int c = 0; c < channels; ++c) {
 		for (int b = 0; b < batch_size; ++b) {
 			for (int h = 0; h < height; ++h) {
@@ -259,25 +259,25 @@ std::vector<std::vector<std::vector<std::vector<float>>>> CNNModel::batchNorm2d(
 
 	return output;
 }
-// ×î´ó³Ø»¯²ãÇ°Ïò´«²¥
+// æœ€å¤§æ± åŒ–å±‚å‰å‘ä¼ æ’­
 std::vector<std::vector<std::vector<std::vector<float>>>> CNNModel::maxPool(
 	const std::vector<std::vector<std::vector<std::vector<float>>>>& input,
 	int pool_height, int pool_width) {
 
-	int batch_size = input.size();  // ÅúÁ¿´óĞ¡
-	int input_channels = input[0].size();  // ÊäÈëÍ¨µÀÊı
-	int input_height = input[0][0].size();  // ÊäÈë¸ß¶È
-	int input_width = input[0][0][0].size();  // ÊäÈë¿í¶È
+	int batch_size = input.size();  // æ‰¹é‡å¤§å°
+	int input_channels = input[0].size();  // è¾“å…¥é€šé“æ•°
+	int input_height = input[0][0].size();  // è¾“å…¥é«˜åº¦
+	int input_width = input[0][0][0].size();  // è¾“å…¥å®½åº¦
 
-	int output_height = input_height / pool_height;  // Êä³ö¸ß¶È
-	int output_width = input_width / pool_width;  // Êä³ö¿í¶È
+	int output_height = input_height / pool_height;  // è¾“å‡ºé«˜åº¦
+	int output_width = input_width / pool_width;  // è¾“å‡ºå®½åº¦
 
-	// ³õÊ¼»¯Êä³öÕÅÁ¿
+	// åˆå§‹åŒ–è¾“å‡ºå¼ é‡
 	std::vector<std::vector<std::vector<std::vector<float>>>> output(batch_size,
 		std::vector<std::vector<std::vector<float>>>(input_channels,
 			std::vector<std::vector<float>>(output_height, std::vector<float>(output_width, 0.0f))));
 
-	// Ö´ĞĞ×î´ó³Ø»¯²Ù×÷
+	// æ‰§è¡Œæœ€å¤§æ± åŒ–æ“ä½œ
 	for (int b = 0; b < batch_size; ++b) {
 		for (int c = 0; c < input_channels; ++c) {
 			for (int oh = 0; oh < output_height; ++oh) {
@@ -285,9 +285,9 @@ std::vector<std::vector<std::vector<std::vector<float>>>> CNNModel::maxPool(
 					float max_value = -std::numeric_limits<float>::infinity();
 					for (int kh = 0; kh < pool_height; ++kh) {
 						for (int kw = 0; kw < pool_width; ++kw) {
-							int ih = oh * pool_height + kh;  // ¶ÔÓ¦µÄÊäÈë¸ß¶ÈË÷Òı
-							int iw = ow * pool_width + kw;  // ¶ÔÓ¦µÄÊäÈë¿í¶ÈË÷Òı
-							max_value = MY_MAX(max_value, input[b][c][ih][iw]);  // È¡³Ø»¯´°¿ÚÄÚµÄ×î´óÖµ
+							int ih = oh * pool_height + kh;  // å¯¹åº”çš„è¾“å…¥é«˜åº¦ç´¢å¼•
+							int iw = ow * pool_width + kw;  // å¯¹åº”çš„è¾“å…¥å®½åº¦ç´¢å¼•
+							max_value = MY_MAX(max_value, input[b][c][ih][iw]);  // å–æ± åŒ–çª—å£å†…çš„æœ€å¤§å€¼
 						}
 					}
 					output[b][c][oh][ow] = max_value;
@@ -298,7 +298,7 @@ std::vector<std::vector<std::vector<std::vector<float>>>> CNNModel::maxPool(
 
 	return output;
 }
-// 1d Relu Ç°Ïò
+// 1d Relu å‰å‘
 std::vector<float> CNNModel::reluLayer(const std::vector<float>& input) {
 	std::vector<float> output(input.size());
 	for (size_t i = 0; i < input.size(); ++i) {
@@ -306,7 +306,7 @@ std::vector<float> CNNModel::reluLayer(const std::vector<float>& input) {
 	}
 	return output;
 }
-//4d Relu Ç°Ïò
+//4d Relu å‰å‘
 std::vector<std::vector<std::vector<std::vector<float>>>> CNNModel::reluLayer(
 	const std::vector<std::vector<std::vector<std::vector<float>>>>& input) {
 

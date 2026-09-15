@@ -2,50 +2,50 @@
 #include <cstdint>
 #include <bitset>
 void printBinary(uint8_t value) {
-	// Ê¹ÓÃ std::bitset ½« uint8_t ×ª»»Îª¶ş½øÖÆ×Ö·û´®
+	// ä½¿ç”¨ std::bitset å°† uint8_t è½¬æ¢ä¸ºäºŒè¿›åˆ¶å­—ç¬¦ä¸²
 	std::bitset<8> binary(value);
-	std::cout << binary << std::endl; // Êä³ö¶ş½øÖÆĞÎÊ½
+	std::cout << binary << std::endl; // è¾“å‡ºäºŒè¿›åˆ¶å½¢å¼
 }
 
-//1-Êı¾İ½âÎö 
+//1-æ•°æ®è§£æ
 PulseData parsePulseData(const uint8_t* data, uint32_t length) {
 
 	PulseData pulseData;
-	// µÚ5¸öÔªËØÎª·ù¶È
+	// ç¬¬5ä¸ªå…ƒç´ ä¸ºå¹…åº¦
 	pulseData.amplitude = data[0];
 
 
-	// µÚ6¸öºÍµÚ7¸öÔªËØÎªÆµÂÊ¸ß×Ö½ÚºÍµÍ×Ö½Ú
+	// ç¬¬6ä¸ªå’Œç¬¬7ä¸ªå…ƒç´ ä¸ºé¢‘ç‡é«˜å­—èŠ‚å’Œä½å­—èŠ‚
 	uint8_t freqLow = data[1];
 	uint8_t  freqHigh = data[2];
 	uint16_t frequency = static_cast<int>(freqHigh) * 256 + static_cast<int>(freqLow);
 	pulseData.frequency = frequency;
 
-	// µÚ8µ½µÚ11¸öÔªËØÎª±£Áô×Ö½Ú
+	// ç¬¬8åˆ°ç¬¬11ä¸ªå…ƒç´ ä¸ºä¿ç•™å­—èŠ‚
 	pulseData.reserved =
 		(static_cast<uint32_t>(data[3]) << 24) |
 		(static_cast<uint32_t>(data[4]) << 16) |
 		(static_cast<uint32_t>(data[5]) << 8) |
 		static_cast<uint32_t>(data[6]);
 
-	// µÚ12µ½µÚ15¸öÔªËØÎªµ½´ïÊ±¼ä
+	// ç¬¬12åˆ°ç¬¬15ä¸ªå…ƒç´ ä¸ºåˆ°è¾¾æ—¶é—´
 	pulseData.arrivalTime =
 		(static_cast<uint32_t>(data[7]) << 24) |
 		(static_cast<uint32_t>(data[8]) << 16) |
 		(static_cast<uint32_t>(data[9]) << 8) |
 		static_cast<uint32_t>(data[10]);
 
-	// Ê£ÓàµÄÔªËØÎªĞÅºÅÂö³åÊı¾İ(°üº¬ÔëÉù)
+	// å‰©ä½™çš„å…ƒç´ ä¸ºä¿¡å·è„‰å†²æ•°æ®(åŒ…å«å™ªå£°)
 	pulseData.pulses.assign(data + 11, data + length);
 
 	return pulseData;
 }
-//2-¾ùÖµ
+//2-å‡å€¼
 float mean(const std::vector<float>& v) {
 	return std::accumulate(v.begin(), v.end(), 0.0) / v.size();
 }
 
-// 4-È¥³ıÖ±Á÷·ÖÁ¿
+// 4-å»é™¤ç›´æµåˆ†é‡
 void subtractMean(std::vector<float>& v) {
 	float v_mean = mean(v);
 	for (float& element : v) {
@@ -53,7 +53,7 @@ void subtractMean(std::vector<float>& v) {
 	}
 }
 
-// ¼ÆËãĞÅºÅµÄ¾ù·½Öµ
+// è®¡ç®—ä¿¡å·çš„å‡æ–¹å€¼
 float calculateMeanSquare(const std::vector<float>& signal) {
 	float sum = 0.0;
 	for (float val : signal) {
@@ -62,22 +62,22 @@ float calculateMeanSquare(const std::vector<float>& signal) {
 	return sum / signal.size();
 }
 
-//4-Âö³åÌáÈ¡
+//4-è„‰å†²æå–
 float* processSignal(const std::vector<int>& pulseValues, size_t frameSize, size_t inc, int& pulseLen) {
-	// ÌáÈ¡ÔëÉùºÍĞÅºÅ
+	// æå–å™ªå£°å’Œä¿¡å·
 	std::vector<float> X(pulseValues.begin(), pulseValues.end());
 	size_t middleIndex = pulseValues.size() / 2;
 	std::vector<float> signal(pulseValues.begin() + middleIndex - 5, pulseValues.begin() + middleIndex + 5);
 	std::vector<float> noise(pulseValues.begin(), pulseValues.begin() + 10);
 
-	// ¼ÆËãĞÅºÅºÍÔëÉùµÄ¾ù·½Öµ
+	// è®¡ç®—ä¿¡å·å’Œå™ªå£°çš„å‡æ–¹å€¼
 	float signalPower = calculateMeanSquare(signal);
 	float noisePower = calculateMeanSquare(noise);
 
-	// ¼ÆËãĞÅÔë±È£¨SNR£©
+	// è®¡ç®—ä¿¡å™ªæ¯”ï¼ˆSNRï¼‰
 	float snrValue = 10 * std::log10(signalPower / noisePower);
 
-	// ·ÖÖ¡
+	// åˆ†å¸§
 	std::vector<float> win = hamming(frameSize);
 	auto frames = enframe_s(X, win, inc);
 	size_t numFrames = (pulseValues.size() - frameSize) / inc + 1;
@@ -93,12 +93,12 @@ float* processSignal(const std::vector<int>& pulseValues, size_t frameSize, size
 		AZv[j] = 10 * std::log10(energy / noisePower);
 	}
 
-	// ÕÒµ½µÚÒ»¸ö´óÓÚsnrValueµÄµã
+	// æ‰¾åˆ°ç¬¬ä¸€ä¸ªå¤§äºsnrValueçš„ç‚¹
 	auto itAbove = std::find_if(AZv.begin(), AZv.end(), [snrValue](float val) { return val > snrValue * 0.5; });
 	if (itAbove != AZv.end()) {
 		size_t firstAboveSNRIdx = std::distance(AZv.begin(), itAbove);
 
-		// ´Ó×îºóÒ»¸öµã¿ªÊ¼£¬ÕÒµ½µÚÒ»¸ö´óÓÚsnrValueµÄµã
+		// ä»æœ€åä¸€ä¸ªç‚¹å¼€å§‹ï¼Œæ‰¾åˆ°ç¬¬ä¸€ä¸ªå¤§äºsnrValueçš„ç‚¹
 		auto itBelowReverse = std::find_if(AZv.rbegin(), AZv.rend(), [snrValue](float val) { return val > snrValue * 0.5; });
 		size_t firstBelowSNRIdx = (itBelowReverse != AZv.rend()) ? std::distance(AZv.begin(), itBelowReverse.base()) - 1 : 0;
 
@@ -116,35 +116,36 @@ float* processSignal(const std::vector<int>& pulseValues, size_t frameSize, size
 	else {
 		std::cout << "No pulse detected." << std::endl;
 		pulseLen = 0;
+		return nullptr;
 	}
 }
 
-//5-²éÕÒÊı×éÖĞµÄ×îĞ¡ÖµºÍ×î´óÖµ
+//5-æŸ¥æ‰¾æ•°ç»„ä¸­çš„æœ€å°å€¼å’Œæœ€å¤§å€¼
 void findMinMax(const float* data, int len, float& minValue, float& maxValue) {
-	// ¼ì²éÊäÈëÓĞĞ§ĞÔ
+	// æ£€æŸ¥è¾“å…¥æœ‰æ•ˆæ€§
 	if (len <= 0 || data == nullptr) {
-		std::cerr << "ÎŞĞ§ÊäÈë£ºÊı¾İÎª¿Õ»ò³¤¶È·ÇÕı¡£" << std::endl;
-		minValue = std::numeric_limits<float>::quiet_NaN(); // Ê¹ÓÃ NaN ±íÊ¾´íÎó
-		maxValue = std::numeric_limits<float>::quiet_NaN(); // Ê¹ÓÃ NaN ±íÊ¾´íÎó
+		std::cerr << "æ— æ•ˆè¾“å…¥ï¼šæ•°æ®ä¸ºç©ºæˆ–é•¿åº¦éæ­£ã€‚" << std::endl;
+		minValue = std::numeric_limits<float>::quiet_NaN(); // ä½¿ç”¨ NaN è¡¨ç¤ºé”™è¯¯
+		maxValue = std::numeric_limits<float>::quiet_NaN(); // ä½¿ç”¨ NaN è¡¨ç¤ºé”™è¯¯
 		return;
 	}
 
-	// ³õÊ¼»¯×îĞ¡ÖµºÍ×î´óÖµÎªÊı×éÖĞµÄµÚÒ»¸öÔªËØ
+	// åˆå§‹åŒ–æœ€å°å€¼å’Œæœ€å¤§å€¼ä¸ºæ•°ç»„ä¸­çš„ç¬¬ä¸€ä¸ªå…ƒç´ 
 	minValue = data[0];
 	maxValue = data[0];
 
-	// ±éÀúÊı×éÒÔ²éÕÒ×îĞ¡ÖµºÍ×î´óÖµ
+	// éå†æ•°ç»„ä»¥æŸ¥æ‰¾æœ€å°å€¼å’Œæœ€å¤§å€¼
 	for (int i = 1; i < len; ++i) {
 		if (data[i] < minValue) {
-			minValue = data[i]; // ¸üĞÂ×îĞ¡Öµ
+			minValue = data[i]; // æ›´æ–°æœ€å°å€¼
 		}
 		if (data[i] > maxValue) {
-			maxValue = data[i]; // ¸üĞÂ×î´óÖµ
+			maxValue = data[i]; // æ›´æ–°æœ€å¤§å€¼
 		}
 	}
 }
 
-//7-ÀëÉ¢¸µÀïÒ¶±ä»»
+//7-ç¦»æ•£å‚…é‡Œå¶å˜æ¢
 vector<complex<float>> dft(const vector<float>& x) {
 	int N = x.size();
 	vector<complex<float>> X(N);
@@ -152,15 +153,15 @@ vector<complex<float>> dft(const vector<float>& x) {
 	for (int k = 0; k < N; ++k) {
 		X[k] = 0;
 		for (int n = 0; n < N; ++n) {
-			float theta = -2.0 * M_PI * k * n / N; // ½Ç¶È
-			X[k] += x[n] * complex<float>(cos(theta), sin(theta)); // DFT¹«Ê½		
+			float theta = -2.0 * M_PI * k * n / N; // è§’åº¦
+			X[k] += x[n] * complex<float>(cos(theta), sin(theta)); // DFTå…¬å¼
 		}
 	}
 
 	return X;
 }
 
-//8-Éú³Éº£Ã÷´°
+//8-ç”Ÿæˆæµ·æ˜çª—
 vector<float> hamming(int frameSize) {
 	vector<float> win(frameSize);
 	for (int i = 0; i < frameSize; ++i) {
@@ -169,7 +170,7 @@ vector<float> hamming(int frameSize) {
 	}
 	return win;
 }
-//9-¸´ÊıÏà³ıº¯Êı
+//9-å¤æ•°ç›¸é™¤å‡½æ•°
 vector<complex<float>> complexDivide(const vector<complex<float>>& a, const vector<complex<float>>& b) {
 	if (a.size() != b.size()) {
 		throw invalid_argument("Vectors must be of the same size.");
@@ -177,12 +178,12 @@ vector<complex<float>> complexDivide(const vector<complex<float>>& a, const vect
 
 	vector<complex<float>> result(a.size());
 	for (size_t i = 0; i < a.size(); ++i) {
-		result[i] = a[i] / b[i]; // ÖğÔªËØ³ı·¨
+		result[i] = a[i] / b[i]; // é€å…ƒç´ é™¤æ³•
 	}
 	return result;
 }
 
-//10-¸´ÊıÏà¼õº¯Êı
+//10-å¤æ•°ç›¸å‡å‡½æ•°
 vector<complex<float>> subtractComplexVectors(const vector<complex<float>>& xFrame, const vector<complex<float>>& yFrame) {
 	if (xFrame.size() != yFrame.size()) {
 		throw invalid_argument("Vectors must be of the same length.");
@@ -190,12 +191,12 @@ vector<complex<float>> subtractComplexVectors(const vector<complex<float>>& xFra
 
 	vector<complex<float>> result(xFrame.size());
 	for (size_t i = 0; i < xFrame.size(); ++i) {
-		result[i] = xFrame[i] - yFrame[i]; // ÖğÔªËØÏà¼õ
+		result[i] = xFrame[i] - yFrame[i]; // é€å…ƒç´ ç›¸å‡
 	}
 	return result;
 }
 
-//11-·ÖÖ¡º¯Êı
+//11-åˆ†å¸§å‡½æ•°
 std::vector<std::vector<std::complex<float>>> enframe_f(
 	const std::vector<std::complex<float>>& x,
 	const std::vector<float>& win,
@@ -220,7 +221,7 @@ std::vector<std::vector<std::complex<float>>> enframe_f(
 
 	return f;
 }
-//12-Ê±Óò·ÖÖ¡
+//12-æ—¶åŸŸåˆ†å¸§
 std::vector<std::vector<float>> enframe_s(
 	const std::vector<float>& x,
 	const std::vector<float>& win,
@@ -245,7 +246,7 @@ std::vector<std::vector<float>> enframe_s(
 	return f;
 }
 
-// 13-¹éÒ»»¯º¯Êı
+// 13-å½’ä¸€åŒ–å‡½æ•°
 vector<float> normalize(const vector<float>& rff) {
 	float min_val = *min_element(rff.begin(), rff.end());
 	float max_val = *max_element(rff.begin(), rff.end());
@@ -257,41 +258,41 @@ vector<float> normalize(const vector<float>& rff) {
 	return normalized_rff;
 }
 
-//14-ÌØÕ÷ÌáÈ¡·½·¨2
+//14-ç‰¹å¾æå–æ–¹æ³•2
 vector<float> RffExtration_2(const vector<int>& input) {
 	if (input.size() < 192) {
-		return { 0 }; // Èç¹ûĞÅºÅ³¤¶ÈĞ¡ÓÚ192£¬·µ»Ø0
+		return { 0 }; // å¦‚æœä¿¡å·é•¿åº¦å°äº192ï¼Œè¿”å›0
 	}
 
-	// 1. ×ª»»ÆµÓò (DFT)
+	// 1. è½¬æ¢é¢‘åŸŸ (DFT)
 	vector<float> z(input.begin(), input.end());
 	vector<float> X(z.begin(), z.end());
 
-	// 2. ÌØÕ÷³¤¶È
+	// 2. ç‰¹å¾é•¿åº¦
 	int frameSize = 128;
 	int inc = 64;
 	vector<float> win = hamming(frameSize);
 	auto frames = enframe_s(X, win, inc);
 
-	// 4. »ñÈ¡µÚÒ»Ö¡ºÍ×îºóÒ»Ö¡
+	// 4. è·å–ç¬¬ä¸€å¸§å’Œæœ€åä¸€å¸§
 	vector<complex<float>> xFrame = dft(frames[0]);
 	vector<complex<float>> yFrame = dft(frames.back());
 
 
-	// 5. ÆµÓòÏà³ı
+	// 5. é¢‘åŸŸç›¸é™¤
 	vector<complex<float>> V = complexDivide(xFrame, yFrame);
 
-	// 6. È¡¶ÔÊı
+	// 6. å–å¯¹æ•°
 	vector<complex<float>> V_log(V.size());
 	for (size_t i = 0; i < V.size(); ++i) {
 		V_log[i] = log(V[i]);
 	}
 
-	// 7. ÆµÓòÏà¼õ
+	// 7. é¢‘åŸŸç›¸å‡
 	vector<complex<float>> C = subtractComplexVectors(xFrame, yFrame);
 
 
-	// 8. ¼ÆËã rff
+	// 8. è®¡ç®— rff
 	vector<float> rff(C.size());
 	for (size_t i = 0; i < C.size(); ++i) {
 		if (abs(V_log[i]) == 0) {
@@ -304,43 +305,43 @@ vector<float> RffExtration_2(const vector<int>& input) {
 
 	}
 
-	// 9. ¹éÒ»»¯
+	// 9. å½’ä¸€åŒ–
 	return normalize(rff);
 }
-//15-ÌØÕ÷ÌáÈ¡·½·¨3
+//15-ç‰¹å¾æå–æ–¹æ³•3
 vector<float> RffExtration_3(const vector<int>& input) {
 	if (input.size() < 191) {
-		return { 0 }; // Èç¹ûĞÅºÅ³¤¶ÈĞ¡ÓÚ192£¬·µ»Ø0
+		return { 0 }; // å¦‚æœä¿¡å·é•¿åº¦å°äº192ï¼Œè¿”å›0
 	}
 
-	// 1. ×ª»»ÆµÓò (DFT)
+	// 1. è½¬æ¢é¢‘åŸŸ (DFT)
 	vector<float> z(input.begin(), input.end());
 	vector<complex<float>> X;
 	X = dft(z);
 
-	// 2. ÌØÕ÷³¤¶È
+	// 2. ç‰¹å¾é•¿åº¦
 	int frameSize = 128;
 	int inc = 64;
 	vector<float> win = hamming(frameSize);
 	auto frames = enframe_f(X, win, inc);
 
-	// 4. »ñÈ¡µÚÒ»Ö¡ºÍ×îºóÒ»Ö¡
+	// 4. è·å–ç¬¬ä¸€å¸§å’Œæœ€åä¸€å¸§
 	vector<complex<float>> xFrame = frames[0];
 	vector<complex<float>> yFrame = frames.back();
 
-	// 5. ÆµÓòÏà³ı
+	// 5. é¢‘åŸŸç›¸é™¤
 	vector<complex<float>> V = complexDivide(xFrame, yFrame);
 
-	// 6. È¡¶ÔÊı
+	// 6. å–å¯¹æ•°
 	vector<complex<float>> V_log(V.size());
 	for (size_t i = 0; i < V.size(); ++i) {
 		V_log[i] = log(V[i]);
 	}
 
-	// 7. ÆµÓòÏà¼õ
+	// 7. é¢‘åŸŸç›¸å‡
 	vector<complex<float>> C = subtractComplexVectors(xFrame, yFrame);
 
-	// 8. ¼ÆËã rff
+	// 8. è®¡ç®— rff
 	vector<float> rff(C.size());
 	for (size_t i = 0; i < C.size(); ++i) {
 		if (abs(V_log[i]) == 0) {
@@ -351,13 +352,13 @@ vector<float> RffExtration_3(const vector<int>& input) {
 		}
 	}
 
-	// 9. ¹éÒ»»¯
+	// 9. å½’ä¸€åŒ–
 	return normalize(rff);
 }
-//6-ÌØÕ÷ÌáÈ¡·½·¨1
+//6-ç‰¹å¾æå–æ–¹æ³•1
 float* RffExtration_1(int& len, float* pulse) {
 
-	//---------------------------------------Êı¾İÀ©Õ¹----------------------------------------
+	//---------------------------------------æ•°æ®æ‰©å±•----------------------------------------
 
 	float* data = nullptr;
 	if (len < 256 && len > 192) {
@@ -385,11 +386,11 @@ float* RffExtration_1(int& len, float* pulse) {
 	}
 
 
-	// ´æ´¢Ïà³ı½á¹ûµÄÏòÁ¿
+	// å­˜å‚¨ç›¸é™¤ç»“æœçš„å‘é‡
 	float* rff = new float[len];
 	int halfLen = len / 2;
 	const float epsilon = 1e-5;
-	// Ê×Î²ÒÀ´ÎÏà³ı²¢´æ´¢½á¹û
+	// é¦–å°¾ä¾æ¬¡ç›¸é™¤å¹¶å­˜å‚¨ç»“æœ
 	for (int i = 0; i < halfLen; i++) {
 		if (data[len - 1 - i] == 0)
 			data[len - 1 - i] = epsilon;
@@ -400,16 +401,16 @@ float* RffExtration_1(int& len, float* pulse) {
 	float min_val = 0;
 	float max_val = 0;
 	findMinMax(rff, halfLen, min_val, max_val);
-	//std::cout << "×îĞ¡Öµ: " << min_val << std::endl;
-	//std::cout << "×î´óÖµ: " << max_val << std::endl;
+	//std::cout << "æœ€å°å€¼: " << min_val << std::endl;
+	//std::cout << "æœ€å¤§å€¼: " << max_val << std::endl;
 
-	// ·ÀÖ¹³ıÒÔÁã
+	// é˜²æ­¢é™¤ä»¥é›¶
 	if (max_val == min_val) {
-		cout << "×î´óÖµºÍ×îĞ¡ÖµÏàµÈ£¬ÎŞ·¨½øĞĞ¹éÒ»»¯¡£" << endl;
+		cout << "æœ€å¤§å€¼å’Œæœ€å°å€¼ç›¸ç­‰ï¼Œæ— æ³•è¿›è¡Œå½’ä¸€åŒ–ã€‚" << endl;
 		return 0;
 	}
 
-	// ¹éÒ»»¯
+	// å½’ä¸€åŒ–
 	for (int i = 0; i < halfLen; i++) {
 		rff[i] = (rff[i] - min_val) / (max_val - min_val);
 		//cout << rff[i] << endl;
@@ -417,7 +418,7 @@ float* RffExtration_1(int& len, float* pulse) {
 	len = halfLen;
 	return rff;
 }
-//14-ÌØÕ÷ÌáÈ¡·½·¨2
+//14-ç‰¹å¾æå–æ–¹æ³•2
 float* RffExtration_2(int& len, float* pulse) {
 	vector<int> pulses;
 	pulses.assign(pulse, pulse + len);
@@ -430,7 +431,7 @@ float* RffExtration_2(int& len, float* pulse) {
 	}
 	return rff_;
 }
-//15-ÌØÕ÷ÌáÈ¡·½·¨3
+//15-ç‰¹å¾æå–æ–¹æ³•3
 float* RffExtration_3(int& len, float* pulse) {
 	vector<int> pulses;
 	pulses.assign(pulse, pulse + len);
@@ -447,26 +448,26 @@ float* RffExtration_3(int& len, float* pulse) {
 	return rff_;
 }
 
-//16-ÌØÕ÷ÌáÈ¡·½·¨0
+//16-ç‰¹å¾æå–æ–¹æ³•0
 float* RffExtration_0(float* rff, int& len) {
-	// ÕÒµ½×îĞ¡ÖµºÍ×î´óÖµ
+	// æ‰¾åˆ°æœ€å°å€¼å’Œæœ€å¤§å€¼
 	float min_val = rff[0];
 	float max_val = rff[0];
 	for (int i = 1; i < len; ++i) {
 		if (rff[i] < min_val) min_val = rff[i];
 		if (rff[i] > max_val) max_val = rff[i];
 	}
-	// Îª¹éÒ»»¯ºóµÄÊı×é·ÖÅäÄÚ´æ
+	// ä¸ºå½’ä¸€åŒ–åçš„æ•°ç»„åˆ†é…å†…å­˜
 	float* normalized_rff = new float[len];
-	// ½øĞĞ¹éÒ»»¯
+	// è¿›è¡Œå½’ä¸€åŒ–
 	for (int i = 0; i < len; ++i) {
 		normalized_rff[i] = ((rff[i] - min_val) / (max_val - min_val)) * 2 - 1;
 	}
-	// ·µ»Ø¹éÒ»»¯ºóµÄÊı×é
+	// è¿”å›å½’ä¸€åŒ–åçš„æ•°ç»„
 	return normalized_rff;
 }
 /*
-// ÀëÉ¢¸µÀïÒ¶±ä»»
+// ç¦»æ•£å‚…é‡Œå¶å˜æ¢
 vector<complex<float>> dft(const vector<complex<float>>& x) {
 	int N = x.size();
 	vector<complex<float>> X(N);
@@ -482,7 +483,7 @@ vector<complex<float>> dft(const vector<complex<float>>& x) {
 	return X;
 }
 
-// ÄæÀëÉ¢¸µÀïÒ¶±ä»»
+// é€†ç¦»æ•£å‚…é‡Œå¶å˜æ¢
 vector<complex<float>> idft(const vector<complex<float>>& X) {
 	int N = X.size();
 	vector<complex<float>> x(N);
@@ -498,37 +499,37 @@ vector<complex<float>> idft(const vector<complex<float>>& X) {
 	return x;
 }
 
-// Hilbert±ä»»Ğé²¿¼ÆËã
+// Hilbertå˜æ¢è™šéƒ¨è®¡ç®—
 vector<float> computeHilbert(const vector<float>& input) {
 	int N = input.size();
 	vector<complex<float>> x(N);
-	// ×ª»»Îª¸´ÊıĞÅºÅ
+	// è½¬æ¢ä¸ºå¤æ•°ä¿¡å·
 	for (int i = 0; i < N; ++i) { x[i] = { input[i], 0.0f }; }
-	// Ö´ĞĞDFT
+	// æ‰§è¡ŒDFT
 	vector<complex<float>> X = dft(x);
-	// ÆµÓò´¦Àí£¨Éú³É½âÎöĞÅºÅ£©
+	// é¢‘åŸŸå¤„ç†ï¼ˆç”Ÿæˆè§£æä¿¡å·ï¼‰
 	for (int k = 0; k < N; ++k) {
-		if (k == 0) continue;  // ±£³ÖDC·ÖÁ¿
-		if (N % 2 == 0) {     // Å¼Êı³¤¶È
-			if (k == N / 2) continue;  // ±£³ÖNyquistÆµÂÊ
+		if (k == 0) continue;  // ä¿æŒDCåˆ†é‡
+		if (N % 2 == 0) {     // å¶æ•°é•¿åº¦
+			if (k == N / 2) continue;  // ä¿æŒNyquisté¢‘ç‡
 			if (k > N / 2) X[k] = 0.0f;
 			else if (k < N / 2) X[k] *= 2.0f;
 		}
-		else {              // ÆæÊı³¤¶È
+		else {              // å¥‡æ•°é•¿åº¦
 			if (k > (N - 1) / 2) X[k] = 0.0f;
 			else X[k] *= 2.0f;
 		}
 	}
-	// Ö´ĞĞÄæDFT
+	// æ‰§è¡Œé€†DFT
 	vector<complex<float>> analytic = idft(X);
-	// ÌáÈ¡Ğé²¿
+	// æå–è™šéƒ¨
 	vector<float> imag_part(N);
 	for (int i = 0; i < N; ++i) { imag_part[i] = analytic[i].imag(); }
 	return imag_part;
 }
 
 vector<float> toPolar(vector<float>& z) {
-	// ¹éÒ»»¯´¦Àí
+	// å½’ä¸€åŒ–å¤„ç†
 	float max_abs = 0.0f;
 	for (float val : z) {
 		float abs_val = abs(val);
@@ -539,9 +540,9 @@ vector<float> toPolar(vector<float>& z) {
 		float scale = 80.0f / max_abs;
 		for (float& val : z) val *= scale;
 	}
-	// ¼ÆËãHilbert±ä»»Ğé²¿
+	// è®¡ç®—Hilbertå˜æ¢è™šéƒ¨
 	vector<float> imag_hilbert = computeHilbert(z);
-	// ×ª»»µ½¼«×ø±ê
+	// è½¬æ¢åˆ°æåæ ‡
 	vector<float> rho(z.size());
 	for (size_t i = 0; i < z.size(); ++i) {
 		float x = z[i];
@@ -549,7 +550,7 @@ vector<float> toPolar(vector<float>& z) {
 		//theta[i] = atan2(y, x);
 		rho[i] = hypot(x, y);
 	}
-	// ¹éÒ»»¯µ½[0,1]
+	// å½’ä¸€åŒ–åˆ°[0,1]
 	vector<float> rff = rho;
 	auto minmax = minmax_element(rff.begin(), rff.end());
 	float min_rff = *minmax.first;
@@ -567,7 +568,7 @@ vector<float> toPolar(vector<float>& z) {
 
 
 
-// Î»ÄæĞòÖÃ»»º¯Êı
+// ä½é€†åºç½®æ¢å‡½æ•°
 void bit_reverse_reorder(vector<complex<float>>& x) {
 	int n = x.size();
 	for (int i = 1, j = 0; i < n; ++i) {
@@ -579,11 +580,11 @@ void bit_reverse_reorder(vector<complex<float>>& x) {
 			swap(x[i], x[j]);
 	}
 }
-// ¿ìËÙ¸µÀïÒ¶±ä»»
+// å¿«é€Ÿå‚…é‡Œå¶å˜æ¢
 vector<complex<float>> fft(const vector<complex<float>>& input) {
 	int N = input.size();
 
-	// ¼ì²éÊÇ·ñÎª2µÄÃİ
+	// æ£€æŸ¥æ˜¯å¦ä¸º2çš„å¹‚
 	if ((N & (N - 1)) != 0)
 		throw invalid_argument("Input size must be a power of two");
 
@@ -607,18 +608,18 @@ vector<complex<float>> fft(const vector<complex<float>>& input) {
 	}
 	return x;
 }
-// ÄæFFTÊµÏÖ£¨ĞŞÕı°æ£©
+// é€†FFTå®ç°ï¼ˆä¿®æ­£ç‰ˆï¼‰
 vector<complex<float>> ifft(const vector<complex<float>>& X) {
 	int N = X.size();
 	vector<complex<float>> temp(N);
 
-	// È¡¹²éî²¢Ö´ĞĞÕıÏòFFT
+	// å–å…±è½­å¹¶æ‰§è¡Œæ­£å‘FFT
 	for (int i = 0; i < N; ++i)
 		temp[i] = conj(X[i]);
 
 	temp = fft(temp);
 
-	// ÔÙ´ÎÈ¡¹²éî²¢Ëõ·Å
+	// å†æ¬¡å–å…±è½­å¹¶ç¼©æ”¾
 	float scale = 1.0f / N;
 	for (auto& val : temp)
 		val = conj(val) * scale;
@@ -626,32 +627,32 @@ vector<complex<float>> ifft(const vector<complex<float>>& X) {
 	return temp;
 }
 vector<float> computeHilbert(const vector<float>& input) {
-	// ×Ô¶¯²¹Áãµ½2µÄÃİ³¤¶È
+	// è‡ªåŠ¨è¡¥é›¶åˆ°2çš„å¹‚é•¿åº¦
 	int N = input.size();
 	int M,m = 1;
 	while (m < N) m <<= 1;
 	M = m;
 
 
-	// ×ª»»¸´ÊıĞòÁĞ²¢²¹Áã
+	// è½¬æ¢å¤æ•°åºåˆ—å¹¶è¡¥é›¶
 	vector<complex<float>> x(M);
 	for (int i = 0; i < M; ++i)
 		x[i] = (i < N) ? complex<float>(input[i], 0.0f) : 0.0f;
 
-	// FFT±ä»»
+	// FFTå˜æ¢
 	vector<complex<float>> X = fft(x);
 
-	// ÆµÓò´¦Àí£¨ÓÅ»¯°æ£©
+	// é¢‘åŸŸå¤„ç†ï¼ˆä¼˜åŒ–ç‰ˆï¼‰
 	const int mid = M / 2;
-	for (int k = 1; k < mid; ++k)  // ½ö´¦ÀíÕıÆµÂÊ²¿·Ö
+	for (int k = 1; k < mid; ++k)  // ä»…å¤„ç†æ­£é¢‘ç‡éƒ¨åˆ†
 		X[k] *= 2.0f;
-	for (int k = mid + 1; k < M; ++k)  // Çå³ı¸ºÆµÂÊ
+	for (int k = mid + 1; k < M; ++k)  // æ¸…é™¤è´Ÿé¢‘ç‡
 		X[k] = 0.0f;
 
-	// ÄæFFT
+	// é€†FFT
 	vector<complex<float>> analytic = ifft(X);
 
-	// ÌáÈ¡Ğé²¿£¨½öÔ­Ê¼³¤¶È²¿·Ö£©
+	// æå–è™šéƒ¨ï¼ˆä»…åŸå§‹é•¿åº¦éƒ¨åˆ†ï¼‰
 	vector<float> imag_part(N);
 	for (int i = 0; i < N; ++i)
 		imag_part[i] = analytic[i].imag();
@@ -659,7 +660,7 @@ vector<float> computeHilbert(const vector<float>& input) {
 	return imag_part;
 }
 vector<float> toPolar(vector<float>& z) {
-	// ¹éÒ»»¯´¦Àí
+	// å½’ä¸€åŒ–å¤„ç†
 	float max_abs = 0.0f;
 	for (float val : z) {
 		float abs_val = abs(val);
@@ -670,9 +671,9 @@ vector<float> toPolar(vector<float>& z) {
 		float scale = 80.0f / max_abs;
 		for (float& val : z) val *= scale;
 	}
-	// ¼ÆËãHilbert±ä»»Ğé²¿
+	// è®¡ç®—Hilbertå˜æ¢è™šéƒ¨
 	vector<float> imag_hilbert = computeHilbert(z);
-	// ×ª»»µ½¼«×ø±ê
+	// è½¬æ¢åˆ°æåæ ‡
 	vector<float> rho(z.size());
 	for (size_t i = 0; i < z.size(); ++i) {
 		float x = z[i];
@@ -680,7 +681,7 @@ vector<float> toPolar(vector<float>& z) {
 		//theta[i] = atan2(y, x);
 		rho[i] = hypot(x, y);
 	}
-	// ¹éÒ»»¯µ½[0,1]
+	// å½’ä¸€åŒ–åˆ°[0,1]
 	vector<float> rff = rho;
 	auto minmax = minmax_element(rff.begin(), rff.end());
 	float min_rff = *minmax.first;
@@ -702,33 +703,33 @@ vector<float> toPolar(vector<float>& z) {
 
 
 
-//À©³äº¯Êı
+//æ‰©å……å‡½æ•°
 vector<float> copy(vector<float>& z) {
 	//int flag = 0;
-	////³¤¶ÈĞ¡ÓÚ 1200 ½øĞĞÀ©³ä
+	////é•¿åº¦å°äº 1200 è¿›è¡Œæ‰©å……
 	//if (z.size() < 1200) { flag = 1; }
 	//if (flag == 1) {
 	//	while (z.size() < 1200) { z.insert(z.end(), z.begin(), z.end()); }
 	//	z.resize(1200);
 	//}
-	//else {  //³¤¶È´óÓÚ 1200 ½øĞĞ²Ã¼ô
+	//else {  //é•¿åº¦å¤§äº 1200 è¿›è¡Œè£å‰ª
 	//	z.resize(1200);
 	//}
 	//return z;
 	const int target = 1200;
 	if (z.size() < target) {
-		const std::vector<float> original = z; // ±£´æÔ­Ê¼Êı¾İµÄ¿ìÕÕ
+		const std::vector<float> original = z; // ä¿å­˜åŸå§‹æ•°æ®çš„å¿«ç…§
 		const size_t original_size = original.size();
 
 		if (original_size == 0) {
-			z.resize(target); // ´¦ÀíÔ­Ê¼Êı¾İÎª¿ÕµÄÇé¿ö
+			z.resize(target); // å¤„ç†åŸå§‹æ•°æ®ä¸ºç©ºçš„æƒ…å†µ
 			return z;
 		}
 
-		z.reserve(target); // Ô¤·ÖÅä×ã¹»¿Õ¼ä±ÜÃâÖØ¸´À©Èİ
+		z.reserve(target); // é¢„åˆ†é…è¶³å¤Ÿç©ºé—´é¿å…é‡å¤æ‰©å®¹
 		size_t current_size = z.size();
 
-		// Ö±½Ó°´Ğè¸´ÖÆÔ­Ê¼Êı¾İ¿é
+		// ç›´æ¥æŒ‰éœ€å¤åˆ¶åŸå§‹æ•°æ®å—
 		while (current_size < target) {
 			const size_t to_copy = std::min(original_size, target - current_size);
 			z.insert(z.end(), original.begin(), original.begin() + to_copy);
@@ -741,11 +742,11 @@ vector<float> copy(vector<float>& z) {
 	return z;
 }
 
-//ÌØÕ÷ÌáÈ¡º¯Êı
-//Êı¾İÌáÈ¡·½Ê½£ºÈ«Êı¾İ
+//ç‰¹å¾æå–å‡½æ•°
+//æ•°æ®æå–æ–¹å¼ï¼šå…¨æ•°æ®
 vector<float> rff_feature_1(const vector<float>& z, int len) {
 	if (z.size() < 191) {
-		return { 0 }; // Èç¹ûĞÅºÅ³¤¶ÈĞ¡ÓÚ192£¬·µ»Ø0
+		return { 0 }; // å¦‚æœä¿¡å·é•¿åº¦å°äº192ï¼Œè¿”å›0
 	}
 	vector<float> z1;
 	for (int i = 0; i < len && i < z.size(); ++i) { z1.push_back(z[i]); }
@@ -753,31 +754,31 @@ vector<float> rff_feature_1(const vector<float>& z, int len) {
 	vector<float> rff = toPolar(z1);
 	return rff;
 }
-//Êı¾İÌáÈ¡·½Ê½£ºÇ°ÑØ+ºóÑØ
+//æ•°æ®æå–æ–¹å¼ï¼šå‰æ²¿+åæ²¿
 vector<float> rff_feature_2(const vector<float>& z, int len) {
 	if (z.size() < 191) {
-		return { 0 }; // Èç¹ûĞÅºÅ³¤¶ÈĞ¡ÓÚ192£¬·µ»Ø0
+		return { 0 }; // å¦‚æœä¿¡å·é•¿åº¦å°äº192ï¼Œè¿”å›0
 	}
-	int frontier_len = 1200 / 2; // Ç°ºóÑØÈ¡Ò»°ë
+	int frontier_len = 1200 / 2; // å‰åæ²¿å–ä¸€åŠ
 	if (frontier_len <= 0 || frontier_len > z.size()) {
 		return { 0 };
 	}
 	vector<float> z1;
-	// »ñÈ¡ z µÄÇ° frontier_len ¸öÔªËØ
+	// è·å– z çš„å‰ frontier_len ä¸ªå…ƒç´ 
 	for (int i = 0; i < frontier_len && i < z.size(); ++i) { z1.push_back(z[i]); }
-	// »ñÈ¡ z µÄºó frontier_len ¸öÔªËØ
+	// è·å– z çš„å frontier_len ä¸ªå…ƒç´ 
 	for (int i = z.size() - frontier_len; i < z.size(); ++i) { if (i >= 0) { z1.push_back(z[i]); } }
 	z1 = copy(z1);
 	vector<float> rff = toPolar(z1);
 	return rff;
 }
-//Êı¾İÌáÈ¡·½Ê½£ºÇ°ÑØ
+//æ•°æ®æå–æ–¹å¼ï¼šå‰æ²¿
 vector<float> rff_feature_3(const vector<float>& z, int len) {
 	if (z.size() < 191) {
-		return { 0 }; // Èç¹ûĞÅºÅ³¤¶ÈĞ¡ÓÚ192£¬·µ»Ø0
+		return { 0 }; // å¦‚æœä¿¡å·é•¿åº¦å°äº192ï¼Œè¿”å›0
 	}
 	vector<float> z1;
-	// »ñÈ¡ z µÄÇ° frontier_len ¸öÔªËØ
+	// è·å– z çš„å‰ frontier_len ä¸ªå…ƒç´ 
 	for (int i = 0; i < len && i < z.size(); ++i) { z1.push_back(z[i]); }
 	vector<float> rff = toPolar(z1);
 	return rff;

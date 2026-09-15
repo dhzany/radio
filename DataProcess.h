@@ -16,62 +16,62 @@
 
 using namespace std;
 
-// ¶¨ÒåÂö³å¼°²ÎÊı½á¹¹Ìå
+// å®šä¹‰è„‰å†²åŠå‚æ•°ç»“æ„ä½“
 struct PulseData {
-	uint8_t amplitude;        // ·ù¶È
-	uint16_t frequency;       // ÆµÂÊ
-	uint32_t reserved;        // ±£Áô×Ö½Ú£¨µÚ8µ½µÚ11¸öÔªËØ£©
-	uint32_t arrivalTime;     // µ½´ïÊ±¼ä£¨µÚ12µ½µÚ15¸öÔªËØ£©
-	vector<int> pulses;    // ĞÅºÅÂö³åÊı¾İ
+	uint8_t amplitude;        // å¹…åº¦
+	uint16_t frequency;       // é¢‘ç‡
+	uint32_t reserved;        // ä¿ç•™å­—èŠ‚ï¼ˆç¬¬8åˆ°ç¬¬11ä¸ªå…ƒç´ ï¼‰
+	uint32_t arrivalTime;     // åˆ°è¾¾æ—¶é—´ï¼ˆç¬¬12åˆ°ç¬¬15ä¸ªå…ƒç´ ï¼‰
+	vector<int> pulses;    // ä¿¡å·è„‰å†²æ•°æ®
 };
 
-//½âÎö¶ş½øÖÆÊı¾İµ½PulseData½á¹¹Ìå
+//è§£æäºŒè¿›åˆ¶æ•°æ®åˆ°PulseDataç»“æ„ä½“
 PulseData parsePulseData(const uint8_t* data, uint32_t length);
-//¼ÆËãÆ½¾ù·½²î
+//è®¡ç®—å¹³å‡æ–¹å·®
 float calculateMeanSquare(const std::vector<float>& signal);
-//Âö³åÌáÈ¡
+//è„‰å†²æå–
 float* processSignal(const std::vector<int>& pulseValues, size_t frameSize, size_t inc, int& pulseLen);
-//ÌØÕ÷ÌáÈ¡
+//ç‰¹å¾æå–
 float* RffExtration_1(int& len, float* pulse);
-//ÀëÉ¢¸µÀïÒ¶±ä»»
+//ç¦»æ•£å‚…é‡Œå¶å˜æ¢
 vector<complex<float>> dft(const vector<float>& x);
-// Éú³Éº£Ã÷´°
+// ç”Ÿæˆæµ·æ˜çª—
 vector<float> hamming(int frameSize);
-// ¸´ÊıÏà³ıº¯Êı
+// å¤æ•°ç›¸é™¤å‡½æ•°
 vector<complex<float>> complexDivide(const vector<complex<float>>& a, const vector<complex<float>>& b);
-// ¸´ÊıÏà¼õº¯Êı
+// å¤æ•°ç›¸å‡å‡½æ•°
 vector<complex<float>> subtractComplexVectors(const vector<complex<float>>& xFrame, const vector<complex<float>>& yFrame);
-// ÆµÓò·ÖÖ¡º¯Êı
+// é¢‘åŸŸåˆ†å¸§å‡½æ•°
 std::vector<std::vector<std::complex<float>>> enframe_f(
 	const std::vector<std::complex<float>>& x,
 	const std::vector<float>& win,
 	int inc);
-// Ê±Óò·ÖÖ¡º¯Êı
+// æ—¶åŸŸåˆ†å¸§å‡½æ•°
 std::vector<std::vector<float>> enframe_s(
 	const std::vector<float>& x,
 	const std::vector<float>& win,
 	int inc);
-// ¹éÒ»»¯º¯Êı
+// å½’ä¸€åŒ–å‡½æ•°
 vector<float> normalize(const vector<float>& rff);
-// ¹éÒ»»¯º¯Êı
+// å½’ä¸€åŒ–å‡½æ•°
 float* RffExtration_0(float* rff, int& len);
-// RFFÌáÈ¡º¯Êı
+// RFFæå–å‡½æ•°
 vector<float> RffExtration_2(const vector<int>& input);
 vector<float> RffExtration_3(const vector<int>& input);
 float* RffExtration_2(int& len, float* pulse);
 float* RffExtration_3(int& len, float* pulse);
-//¾ùÖµº¯Êı
+//å‡å€¼å‡½æ•°
 float mean(const std::vector<float>& v);
-// º£Ã÷´°·ÖÖ¡º¯Êı
+// æµ·æ˜çª—åˆ†å¸§å‡½æ•°
 vector<float> hammingWindow(size_t frameSize);
 
 /*
-//Ï£¶û²®ÌØ
+//å¸Œå°”ä¼¯ç‰¹
 vector<complex<float>> dft(const vector<complex<float>>& x);
 vector<complex<float>> idft(const vector<complex<float>>& X);
 vector<float> computeHilbert(const vector<float>& input);
 
-//¼«×ø±ê×ª»»
+//æåæ ‡è½¬æ¢
 vector<float> toPolar(vector<float>& z);
 */
 
@@ -87,10 +87,10 @@ vector<float> toPolar(vector<float>& z);
 
 
 
-//À©³äº¯Êı
+//æ‰©å……å‡½æ•°
 vector<float> copy(vector<float>& z);
 
-//ÌØÕ÷ÌáÈ¡º¯Êı
+//ç‰¹å¾æå–å‡½æ•°
 vector<float> rff_feature_1(const vector<float>& z, int len);
 vector<float> rff_feature_2(const vector<float>& z, int len);
 vector<float> rff_feature_3(const vector<float>& z, int len);

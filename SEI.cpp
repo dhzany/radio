@@ -1,22 +1,23 @@
 #include "SEI.h"
+#include "AppConfig.h"
 
 
 
-//²¹Âë´¦Àí
+//è¡¥ç å¤„ç†
 void adjustPulses(PulseData& pulseData) {
 	for (auto& value : pulseData.pulses) {
 		if (value > 128) {
 			value -= 256;
 		}
 	}
-	// È¥³ıÁãÖµ
+	// å»é™¤é›¶å€¼
 	pulseData.pulses.erase(
 		std::remove(pulseData.pulses.begin(), pulseData.pulses.end(), 0),
 		pulseData.pulses.end()
 	);
 }
 
-//Ö÷º¯Êı
+//ä¸»å‡½æ•°
 void RadarSignalSEI(uint32_t sampRate, uint8_t* ifData, uint32_t dataLen, uint8_t* modeLib, uint32_t modelLibLen, uint16_t signalNo, uint16_t pulseSeqNum, uint16_t* pulseMop, char* idName, uint16_t* pulseCon, uint16_t* sigCon) {
 
 	//std::cout << "------------------------------start------------------------------" << std::endl;
@@ -33,18 +34,18 @@ void RadarSignalSEI(uint32_t sampRate, uint8_t* ifData, uint32_t dataLen, uint8_
 	memset(idName, 0, 20);
 	int data_selection_mode = 1;
 
-	//------------------------------------------------------¼ÓÔØÊı¾İ------------------------------------------------------
-	//¼ÓÔØÊı¾İ
+	//------------------------------------------------------åŠ è½½æ•°æ®------------------------------------------------------
+	//åŠ è½½æ•°æ®
 	PulseData  pulsedata = parsePulseData(ifData, dataLen);
 	adjustPulses(pulsedata);
-	//È¥³ıÔëÉù
+	//å»é™¤å™ªå£°
 	pulse = processSignal(pulsedata.pulses, 12, 6, pulseLen);
 	/*cout << "pulse:" << endl;
 	for (int i = 0; i < pulseLen; i++)
 	{
 		cout << pulse[i] << endl;
 	}*/
-	//Òì³£±¨´í
+	//å¼‚å¸¸æŠ¥é”™
 	if (pulseLen == 0) {
 		uint16_t FaultCode = 101;
 		pulseCon = &FaultCode;
@@ -59,21 +60,21 @@ void RadarSignalSEI(uint32_t sampRate, uint8_t* ifData, uint32_t dataLen, uint8_
 	printf("PulseExtration Length:%d\n", pulseLen);
 
 
-	//¹À¼ÆÂö¿í£¬²¢È·¶¨Êı¾İÑ¡È¡·½Ê½£¨Èç¹ûÂö³åµÄ³¤¶ÈĞ¡ÓÚ1200£¬ÓÃÈ«Êı¾İ-1£»Èç¹û´óÓÚ1200£¬Ç°ÑØ+ºóÑØ-2£©
+	//ä¼°è®¡è„‰å®½ï¼Œå¹¶ç¡®å®šæ•°æ®é€‰å–æ–¹å¼ï¼ˆå¦‚æœè„‰å†²çš„é•¿åº¦å°äº1200ï¼Œç”¨å…¨æ•°æ®-1ï¼›å¦‚æœå¤§äº1200ï¼Œå‰æ²¿+åæ²¿-2ï¼‰
 	//float pluse_width = 0;
 	//pluse_width = std::round((static_cast<double>(pulseLen) / sampRate * 1e6) * 10) / 10.0;
-	if (data_selection_mode <= 1200)
+	if (pulseLen <= 1200)
 		data_selection_mode = 1;
-	else if (data_selection_mode > 1200)
+	else if (pulseLen > 1200)
 		data_selection_mode = 2;
 
 
 
-	//------------------------------------------------------Ñ¡ÔñÄ£ĞÍ------------------------------------------------------
+	//------------------------------------------------------é€‰æ‹©æ¨¡å‹------------------------------------------------------
 
-	std::cout << "-------------Ñ¡ÔñÄ£ĞÍ------------- " << std::endl;
+	std::cout << "-------------é€‰æ‹©æ¨¡å‹------------- " << std::endl;
 	uint32_t flag = 0x00000000;
-	// ÕÒµ½ËùÓĞÄ£ĞÍ²ÎÊıµÄÆğÊ¼Î»ÖÃ
+	// æ‰¾åˆ°æ‰€æœ‰æ¨¡å‹å‚æ•°çš„èµ·å§‹ä½ç½®
 	std::vector<uint32_t> flag_positions = utils::analysis_model_info1(modeLib, modelLibLen, flag);
 	printf("Nums of Models:%d\n", flag_positions.size());
 	if (flag_positions.size() == 0) {
@@ -83,8 +84,9 @@ void RadarSignalSEI(uint32_t sampRate, uint8_t* ifData, uint32_t dataLen, uint8_
 	}
 
 
-	//¸ù¾İÂö¿íÀàĞÍ¼ÓÔØÖ¸¶¨Ä£ĞÍ
-	uint32_t model_current_position;
+	//æ ¹æ®è„‰å®½ç±»å‹åŠ è½½æŒ‡å®šæ¨¡å‹
+	uint32_t model_current_position = 0;
+	bool model_found = false;
 	std::vector<uint32_t> model_positions;
 	//std::vector<std::pair<unsigned short, uint32_t>> modulation_type;
 	//std::vector<std::tuple<unsigned short, unsigned short, unsigned short, unsigned short, unsigned short, unsigned short>> model_params;
@@ -99,46 +101,67 @@ void RadarSignalSEI(uint32_t sampRate, uint8_t* ifData, uint32_t dataLen, uint8_
 		std::memcpy(&test2, modeLib + model_current_position, sizeof(test2));
 		model_current_position += sizeof(test2);
 		std::cout << "test2--- " << test2 << std::endl;
-		for(int i = 0;i<14;i++)model_current_position += sizeof(test2);   // Ìø¹ı (4BÆğÊ¼±ê¼Ç+32B±¸ÓÃ)
-		unsigned short model_type = 0;         // ÍøÂçÄ£ĞÍÀàĞÍ (2B)
-		unsigned short modulation_type = 0;    // µ÷ÖÆÀàĞÍ (2B)
-		unsigned short feature_extract = 0;    // ÌØÕ÷ÌáÈ¡·½Ê½ (2B)
-		unsigned short data_select = 0;        // Êı¾İÑ¡È¡·½Ê½ (2B)
-		unsigned short data_len = 0;           // Êı¾İ³¤¶È (2B)
-		unsigned short feature_len = 0;        // ÌØÕ÷³¤¶È (2B)
+		for(int i = 0;i<14;i++)model_current_position += sizeof(test2);   // è·³è¿‡ (4Bèµ·å§‹æ ‡è®°+32Bå¤‡ç”¨)
+		unsigned short model_type = 0;         // ç½‘ç»œæ¨¡å‹ç±»å‹ (2B)
+		unsigned short modulation_type = 0;    // è°ƒåˆ¶ç±»å‹ (2B)
+		unsigned short feature_extract = 0;    // ç‰¹å¾æå–æ–¹å¼ (2B)
+		unsigned short data_select = 0;        // æ•°æ®é€‰å–æ–¹å¼ (2B)
+		unsigned short data_len = 0;           // æ•°æ®é•¿åº¦ (2B)
+		unsigned short feature_len = 0;        // ç‰¹å¾é•¿åº¦ (2B)
 
-		// °´Ë³Ğò¶ÁÈ¡¸÷²ÎÊı
-		// ÍøÂçÄ£ĞÍÀàĞÍ (2B)
+		// æŒ‰é¡ºåºè¯»å–å„å‚æ•°
+		// ç½‘ç»œæ¨¡å‹ç±»å‹ (2B)
 		std::memcpy(&model_type, modeLib + model_current_position, sizeof(model_type));
 		model_current_position += sizeof(model_type);
 		std::cout << "model_type--- " << model_type << std::endl;
-		// µ÷ÖÆÀàĞÍ (2B)
+		// è°ƒåˆ¶ç±»å‹ (2B)
 		std::memcpy(&modulation_type, modeLib + model_current_position, sizeof(modulation_type));
 		model_current_position += sizeof(modulation_type);
 		std::cout << "modulation_type--- " << modulation_type << std::endl;
-		// ÌØÕ÷ÌáÈ¡·½Ê½ (2B)
+		// ç‰¹å¾æå–æ–¹å¼ (2B)
 		std::memcpy(&feature_extract, modeLib + model_current_position, sizeof(feature_extract));
 		model_current_position += sizeof(feature_extract);
 		std::cout << "feature_extract--- " << feature_extract << std::endl;
-		// Êı¾İÑ¡È¡·½Ê½ (2B)
+		// æ•°æ®é€‰å–æ–¹å¼ (2B)
 		std::memcpy(&data_select, modeLib + model_current_position, sizeof(data_select));
 		model_current_position += sizeof(data_select);
 		std::cout << "data_select--- " << data_select << std::endl;
-		// Êı¾İ³¤¶È (2B)
+		// æ•°æ®é•¿åº¦ (2B)
 		std::memcpy(&data_len, modeLib + model_current_position, sizeof(data_len));
 		model_current_position += sizeof(data_len);
 		std::cout << "data_len--- " << data_len << std::endl;
-		// ÌØÕ÷³¤¶È (2B)
+		// ç‰¹å¾é•¿åº¦ (2B)
 		std::memcpy(&feature_len, modeLib + model_current_position, sizeof(feature_len));
 		model_current_position += sizeof(feature_len);
 		std::cout << "feature_len--- " << feature_len << std::endl;
-		// Æ¥ÅäÄ£ĞÍ
+		// åŒ¹é…æ¨¡å‹
 		if (data_selection_mode == data_select) {
 			model_current_position = p;
+			model_found = true;
 			break;
 		}
 		else {
-			std::cout << "Æ¥ÅäÊ§°Ü "<< std::endl;
+			if (flag_positions.size() > 1) {
+				std::cout << "åŒ¹é…å¤±è´¥ " << std::endl;
+			}
+		}
+	}
+	// æŸäº›æ¨¡å‹æ–‡ä»¶åªåŒ…å«ä¸€ä¸ªæ¨¡å‹ï¼Œæ¨¡å‹è‡ªèº«çš„æ•°æ®é€‰å–æ–¹å¼å¯èƒ½ä¸æ˜¯
+	// æ ¹æ®è„‰å†²é•¿åº¦æ¨æ–­å‡ºçš„ 1/2ï¼ˆä¾‹å¦‚ 0324 LFM æ¨¡å‹ä½¿ç”¨ 3ï¼‰ã€‚
+	// å•æ¨¡å‹æ–‡ä»¶å¯ä»¥ç›´æ¥ä½¿ç”¨è¯¥æ¨¡å‹ï¼›å¤šæ¨¡å‹æ–‡ä»¶æ²¡æœ‰æ˜ç¡®åŒ¹é…æ—¶å¿…é¡»åœæ­¢ï¼Œ
+	// é¿å…ä»é”™è¯¯åç§»è¯»å–å¹¶äº§ç”Ÿå¼‚å¸¸çš„ç±»åˆ«æ•°æˆ–ç½‘ç»œå‚æ•°ã€‚
+	if (!model_found) {
+		if (flag_positions.size() == 1) {
+			model_current_position = flag_positions.front();
+			model_found = true;
+			std::cout << "æ¨¡å‹æ–‡ä»¶ä»…åŒ…å«ä¸€ä¸ªæ¨¡å‹ï¼Œä½¿ç”¨è¯¥æ¨¡å‹çš„æ•°æ®é€‰å–æ–¹å¼ã€‚" << std::endl;
+		}
+		else {
+			std::cerr << "æœªæ‰¾åˆ°ä¸å½“å‰æ•°æ®é€‰å–æ–¹å¼åŒ¹é…çš„æ¨¡å‹ã€‚" << std::endl;
+			if (pulseCon != nullptr) {
+				*pulseCon = 104;
+			}
+			return;
 		}
 	}
 	/*if (modulation_type.size() == 0) {
@@ -147,63 +170,63 @@ void RadarSignalSEI(uint32_t sampRate, uint8_t* ifData, uint32_t dataLen, uint8_
 	}*/
 
 
-	//------------------------------------------------------¼ÓÔØÄ£ĞÍ------------------------------------------------------
+	//------------------------------------------------------åŠ è½½æ¨¡å‹------------------------------------------------------
 	std::cout << "-------------Load Mode------------- " << std::endl;
 	unsigned short model_type = 0;
-	// Ìø¹ı (4BÆğÊ¼±ê¼Ç+32B±¸ÓÃ)
+	// è·³è¿‡ (4Bèµ·å§‹æ ‡è®°+32Bå¤‡ç”¨)
 	for (int i = 0; i < 16; i++)model_current_position += sizeof(model_type);
-	// ÍøÂçÄ£ĞÍÀàĞÍ (2B)
+	// ç½‘ç»œæ¨¡å‹ç±»å‹ (2B)
 	
 	std::memcpy(&model_type, modeLib + model_current_position, sizeof(model_type));
 	model_current_position += sizeof(model_type);
 	std::cout << "model_type--- " << model_type << std::endl;
 
-	// µ÷ÖÆÀàĞÍ
+	// è°ƒåˆ¶ç±»å‹
 	unsigned short modulation_type = 0;
 	std::memcpy(&modulation_type, modeLib + model_current_position, sizeof(modulation_type));
 	model_current_position += sizeof(modulation_type);
 	printf("Model Type:%d\n", modulation_type);
 
-	// ÌØÕ÷ÌáÈ¡·½Ê½ (2B)
+	// ç‰¹å¾æå–æ–¹å¼ (2B)
 	unsigned short feature_extract = 0;
 	std::memcpy(&feature_extract, modeLib + model_current_position, sizeof(feature_extract));
 	model_current_position += sizeof(feature_extract);
 	std::cout << "feature_extract--- " << feature_extract << std::endl;
 
-	// Êı¾İÑ¡È¡·½Ê½ (2B)
+	// æ•°æ®é€‰å–æ–¹å¼ (2B)
 	unsigned short data_select = 0;
 	std::memcpy(&data_select, modeLib + model_current_position, sizeof(data_select));
 	model_current_position += sizeof(data_select);
 	std::cout << "data_select--- " << data_select << std::endl;
 
-	// Êı¾İ³¤¶È (2B)
+	// æ•°æ®é•¿åº¦ (2B)
 	unsigned short data_len = 0;
 	std::memcpy(&data_len, modeLib + model_current_position, sizeof(data_len));
 	model_current_position += sizeof(data_len);
 	std::cout << "data_len--- " << data_len << std::endl;
 
-	// ÌØÕ÷³¤¶È
+	// ç‰¹å¾é•¿åº¦
 	unsigned short rff_length = 0;
 	std::memcpy(&rff_length, modeLib + model_current_position, sizeof(rff_length));
 	model_current_position += sizeof(rff_length);
 	rffLen = rff_length;
 	printf("Model Rff Length:%d\n", rffLen);
 
-	// ¼ÇÂ¼¿ªÊ¼Ê±¼äµã
-	auto start = std::chrono::high_resolution_clock::now();
+	// è®°å½•å¼€å§‹æ—¶é—´ç‚¹
+	auto start = std::chrono::steady_clock::now();
 
-	//ÌáÈ¡ÌØÕ÷
+	//æå–ç‰¹å¾
 	float* rff = nullptr;
 
 	
-	if (data_select == 1) {   //È«Êı¾İ
+	if (data_select == 1) {   //å…¨æ•°æ®
 		rff = rff_feature_1(pulseLen, pulse);
 		printf("Rff Length:%d\n", pulseLen);
 	}
-	else if (data_select == 2) {   //Ç°ÑØ+ºóÑØ
+	else if (data_select == 2) {   //å‰æ²¿+åæ²¿
 		rff = rff_feature_2(pulseLen, pulse);
 	}
-	else if (data_select == 3) {   //Ç°ÑØ
+	else if (data_select == 3) {   //å‰æ²¿
 		rff = rff_feature_3(pulseLen, pulse);  
 	}
     
@@ -220,52 +243,49 @@ void RadarSignalSEI(uint32_t sampRate, uint8_t* ifData, uint32_t dataLen, uint8_
 
 
 
-	// ¼ÇÂ¼½áÊøÊ±¼äµã
-	auto end = std::chrono::high_resolution_clock::now();
+	// è®°å½•ç»“æŸæ—¶é—´ç‚¹
+	auto end = std::chrono::steady_clock::now();
 
-	// ¼ÆËãÊ±¼ä²î£¨Ö§³Ö²»Í¬Ê±¼äµ¥Î»£©
+	// è®¡ç®—æ—¶é—´å·®ï¼ˆæ”¯æŒä¸åŒæ—¶é—´å•ä½ï¼‰
 	auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end - start);
 
-	// Êä³öºÄÊ±½á¹û
-	std::cout << "´úÂëÔËĞĞºÄÊ±: "
-		<< duration.count() << " Î¢Ãë ("
-		<< duration.count() / 1000.0 << " ºÁÃë)"
-		<< std::endl;
+	// è¾“å‡ºè€—æ—¶ç»“æœ
+	std::cout << "ç‰¹å¾å¤„ç†è€—æ—¶: " << formatProcessingDuration(duration) << std::endl;
 
-	// ·ÖÀàÊı
+	// åˆ†ç±»æ•°
 	unsigned short num_classes = 0;
 	std::memcpy(&num_classes, modeLib + model_current_position, sizeof(num_classes));
 	model_current_position += sizeof(num_classes);
 	printf("num_calsses:%d\n", num_classes);
 
 
-	// ½âÎö¹Ì¶¨32B¸ñÊ½µÄ¸öÌåÀà±ğ "RTX50_57", "RTX50_58", "RTX50_60"¡¢¡°24001¡±¡°24004¡±
+	// è§£æå›ºå®š32Bæ ¼å¼çš„ä¸ªä½“ç±»åˆ« "RTX50_57", "RTX50_58", "RTX50_60"ã€â€œ24001â€â€œ24004â€
 	std::vector<std::string> string_values;
 	constexpr int FIXED_STR_LENGTH = 32;
 
 	for (int i = 0; i < num_classes; ++i) {
-		// ¶ÁÈ¡¹Ì¶¨32×Ö½ÚÊı¾İ
+		// è¯»å–å›ºå®š32å­—èŠ‚æ•°æ®
 		std::vector<char> buffer(FIXED_STR_LENGTH);
 		std::memcpy(buffer.data(), modeLib + model_current_position, FIXED_STR_LENGTH);
 		model_current_position += FIXED_STR_LENGTH;
 
-		// ×ª»»×Ö·û´®²¢ÒÆ³ıÓÒ²àÌî³ä¿Õ¸ñ
+		// è½¬æ¢å­—ç¬¦ä¸²å¹¶ç§»é™¤å³ä¾§å¡«å……ç©ºæ ¼
 		std::string raw_string(buffer.data(), FIXED_STR_LENGTH);
 		size_t last_non_space = raw_string.find_last_not_of(' ');
 
-		// ´¦ÀíÈ«¿Õ¸ñ»ò¿Õ×Ö·û´®µÄÇé¿ö
+		// å¤„ç†å…¨ç©ºæ ¼æˆ–ç©ºå­—ç¬¦ä¸²çš„æƒ…å†µ
 		if (last_non_space != std::string::npos) {
 			string_values.push_back(raw_string.substr(0, last_non_space + 1));
 		}
 		else {
-			string_values.push_back("");  // ¿Õ×Ö·û´®±íÊ¾ÎŞĞ§Êı¾İ
+			string_values.push_back("");  // ç©ºå­—ç¬¦ä¸²è¡¨ç¤ºæ— æ•ˆæ•°æ®
 		}
 	}
 	for (size_t i = 0; i < string_values.size(); ++i) {
 		std::cout << "Class " << i << ": [" << string_values[i] << "]\n";
 	}
 	for (int i = 0; i < 2; i++)model_current_position += sizeof(model_type);
-	// Ä£ĞÍ²ÎÊı¼ÓÔØ
+	// æ¨¡å‹å‚æ•°åŠ è½½
 	unsigned short fc1_in_channel = 0;
 	unsigned short fc1_out_channel = 0;
 	std::memcpy(&fc1_in_channel, modeLib + model_current_position, sizeof(fc1_in_channel));
@@ -277,32 +297,32 @@ void RadarSignalSEI(uint32_t sampRate, uint8_t* ifData, uint32_t dataLen, uint8_
 	std::cout << "------------------------------ " << std::endl;
 
 
-	// ¸üĞÂÄ£ĞÍ¸÷²ã³¤¶È²ÎÊı
+	// æ›´æ–°æ¨¡å‹å„å±‚é•¿åº¦å‚æ•°
 	ModelSize = utils::upgrade_layer_size(modeLib, model_current_position);
 
 
-	// ¶¨ÒåÄ£ĞÍ
+	// å®šä¹‰æ¨¡å‹
 	CNNModel model({ {2, 32}, {1, 64}, {1, 128} }, num_classes, fc1_in_channel, fc1_out_channel);
-	// ´« unit8* dataºÍ unit32 length ºÍ ±êÖ¾0000
+	// ä¼  unit8* dataå’Œ unit32 length å’Œ æ ‡å¿—0000
 
 	model.load_params(modeLib + model_current_position, ModelSize * 4);
 
 
 
 
-	//------------------------------------------------------Ö´ĞĞÔ¤²â------------------------------------------------------
+	//------------------------------------------------------æ‰§è¡Œé¢„æµ‹------------------------------------------------------
 
 
 
-	// ¹¹ÔìÊäÈëÊı¾İ (batch_size, channels, height, width)
+	// æ„é€ è¾“å…¥æ•°æ® (batch_size, channels, height, width)
 	std::vector<std::vector<std::vector<std::vector<float>>>> input(1,
 		std::vector<std::vector<std::vector<float>>>(1,
 			std::vector<std::vector<float>>(1, std::vector<float>(rffLen))));
 	std::copy(rff, rff + rffLen, input[0][0][0].begin());
-	// Ö´ĞĞÍÆÀí£¬µÃµ½Ô¤²âÀà±ğºÍ¶ÔÓ¦ÖÃĞÅ¶È
+	// æ‰§è¡Œæ¨ç†ï¼Œå¾—åˆ°é¢„æµ‹ç±»åˆ«å’Œå¯¹åº”ç½®ä¿¡åº¦
 	std::vector<float> output = model.forward(input);
 	Prediction = utils::softmax(output, &Confidence);
-	// Êä³ö½á¹û
+	// è¾“å‡ºç»“æœ
 	printf("Prediction:%d\n", Prediction);
 	printf("Confidence:%f\n", Confidence);
 
@@ -318,7 +338,7 @@ void RadarSignalSEI(uint32_t sampRate, uint8_t* ifData, uint32_t dataLen, uint8_
 }
 
 
-//Íâ²¿½Ó¿Ú
+//å¤–éƒ¨æ¥å£
 /*extern "C" {
 
 	void CRDRadarSignalSEI(uint32_t sampRate, uint8_t* ifData, uint32_t dataLen, uint8_t* modeLib, uint32_t modelLibLen, uint16_t signalNo,
@@ -328,6 +348,3 @@ void RadarSignalSEI(uint32_t sampRate, uint8_t* ifData, uint32_t dataLen, uint8_
 		return;
 	}
 }*/
-
-
-

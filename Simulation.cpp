@@ -1,14 +1,15 @@
 #include "Simulation.h"
+#include <filesystem>
 
 
 uint8_t* load_file_to_memory(const std::string& file_path, uint32_t& length) {
-	// ´ò¿ª¶ş½øÖÆÎÄ¼ş
-	std::ifstream infile(file_path, std::ios::binary | std::ios::ate);
+	// æ‰“å¼€äºŒè¿›åˆ¶æ–‡ä»¶
+	std::ifstream infile(std::filesystem::u8path(file_path), std::ios::binary | std::ios::ate);
 	if (!infile.is_open()) {
 		throw std::runtime_error("Could not open file");
 	}
 
-	// »ñÈ¡ÎÄ¼ş´óĞ¡²¢È·±£Ëü²»³¬¹ı uint32_t µÄ×î´óÖµ
+	// è·å–æ–‡ä»¶å¤§å°å¹¶ç¡®ä¿å®ƒä¸è¶…è¿‡ uint32_t çš„æœ€å¤§å€¼
 	std::streamsize file_size = infile.tellg();
 	if (file_size > UINT32_MAX) {
 		throw std::runtime_error("File size exceeds uint32_t maximum value");
@@ -16,7 +17,7 @@ uint8_t* load_file_to_memory(const std::string& file_path, uint32_t& length) {
 	length = static_cast<uint32_t>(file_size);
 	infile.seekg(0, std::ios::beg);
 
-	// ·ÖÅäÄÚ´æ²¢¶ÁÈ¡ÎÄ¼şÄÚÈİ
+	// åˆ†é…å†…å­˜å¹¶è¯»å–æ–‡ä»¶å†…å®¹
 	uint8_t* buffer = new uint8_t[length];
 	infile.read(reinterpret_cast<char*>(buffer), length);
 
@@ -24,21 +25,21 @@ uint8_t* load_file_to_memory(const std::string& file_path, uint32_t& length) {
 	return buffer;
 }
 
-// ¶ÁÈ¡¶ş½øÖÆÎÄ¼şµ½uint8_t*²¢·µ»Ø³¤¶È
+// è¯»å–äºŒè¿›åˆ¶æ–‡ä»¶åˆ°uint8_t*å¹¶è¿”å›é•¿åº¦
 uint8_t* readBinaryFile(const std::string& filePath, uint32_t& length) {
-	ifstream inFile(filePath, ios::binary | ios::ate);
+	ifstream inFile(std::filesystem::u8path(filePath), ios::binary | ios::ate);
 
 	if (!inFile) {
-		cerr << "ÎŞ·¨´ò¿ªÎÄ¼ş: " << filePath << endl;
+		cerr << "æ— æ³•æ‰“å¼€æ–‡ä»¶: " << filePath << endl;
 		length = 0;
 		return nullptr;
 	}
 
-	// »ñÈ¡ÎÄ¼ş´óĞ¡
+	// è·å–æ–‡ä»¶å¤§å°
 	length = static_cast<uint32_t>(inFile.tellg());
 	inFile.seekg(0, ios::beg);
 
-	// ·ÖÅäÄÚ´æ²¢¶ÁÈ¡ÎÄ¼şÄÚÈİ
+	// åˆ†é…å†…å­˜å¹¶è¯»å–æ–‡ä»¶å†…å®¹
 	uint8_t* data = new uint8_t[length];
 	inFile.read(reinterpret_cast<char*>(data), length);
 	inFile.close();
@@ -48,7 +49,7 @@ uint8_t* readBinaryFile(const std::string& filePath, uint32_t& length) {
 
 void Simulation(const std::string& file_path_pulse, const std::string& file_path_model, uint8_t* ifData, uint32_t& dataLen, uint8_t* modeLib, uint32_t& modelLibLen) {
 	try {
-		// ´ÓÎÄ¼ş¼ÓÔØµ½ÄÚ´æ
+		// ä»æ–‡ä»¶åŠ è½½åˆ°å†…å­˜
 		ifData = readBinaryFile(file_path_pulse, dataLen);
 	}
 	catch (const std::runtime_error& e) {
@@ -56,7 +57,7 @@ void Simulation(const std::string& file_path_pulse, const std::string& file_path
 	}
 
 	try {
-		// ´ÓÎÄ¼ş¼ÓÔØµ½ÄÚ´æ
+		// ä»æ–‡ä»¶åŠ è½½åˆ°å†…å­˜
 		modeLib = load_file_to_memory(file_path_model, modelLibLen);
 	}
 	catch (const std::runtime_error& e) {

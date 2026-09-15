@@ -15,33 +15,33 @@ private:
 
 	void initFullyConnectedLayers();
 
-	// ÉèÖÃ¾í»ı²ãÈ¨ÖØ
+	// è®¾ç½®å·ç§¯å±‚æƒé‡
 	void setConvLayerWeights(std::vector<std::vector<std::vector<std::vector<float>>>>& filters, const std::vector<float>& weights);
-	// ÉèÖÃ¾í»ı²ãÆ«ÖÃ
+	// è®¾ç½®å·ç§¯å±‚åç½®
 	void setConvLayerBiases(std::vector<float>& biases, const std::vector<float>& loaded_biases);
-	// ÉèÖÃBN²ãÈ¨ÖØ
+	// è®¾ç½®BNå±‚æƒé‡
 	void setBNLayerWeights(std::vector<float>& weights, const std::vector<float>& loaded_weights);
-	// ÉèÖÃBN²ãÆ«ÖÃ
+	// è®¾ç½®BNå±‚åç½®
 	void setBNLayerBiases(std::vector<float>& biases, const std::vector<float>& loaded_biases);
-	// ÉèÖÃBN²ãÆ«ÖÃ
+	// è®¾ç½®BNå±‚åç½®
 	void setBNLayerMeans(std::vector<float>& means, const std::vector<float>& loaded_means);
-	// ÉèÖÃBN²ãÆ«ÖÃ
+	// è®¾ç½®BNå±‚åç½®
 	void setBNLayerVars(std::vector<float>& vars, const std::vector<float>& loaded_vars);
-	// ÉèÖÃÈ«Á¬½Ó²ãÈ¨ÖØ
+	// è®¾ç½®å…¨è¿æ¥å±‚æƒé‡
 	void setFullyConnectedLayerWeights(std::vector<std::vector<float>>& weights, const std::vector<float>& loaded_weights);
-	// ÉèÖÃÈ«Á¬½Ó²ãÆ«ÖÃ
+	// è®¾ç½®å…¨è¿æ¥å±‚åç½®
 	void setFullyConnectedLayerBiases(std::vector<float>& biases, const std::vector<float>& loaded_biases);
-	// ¾í»ı²ãÇ°Ïò
+	// å·ç§¯å±‚å‰å‘
 	std::vector<std::vector<std::vector<std::vector<float>>>> convForward(
 		const std::vector<std::vector<std::vector<std::vector<float>>>>& input);
-	// Åú¹éÒ»»¯º¯ÊıÇ°Ïò
+	// æ‰¹å½’ä¸€åŒ–å‡½æ•°å‰å‘
 	std::vector<std::vector<std::vector<std::vector<float>>>> batchNorm2d(
 		const std::vector<std::vector<std::vector<std::vector<float>>>>& input,
-		const std::vector<float>& gamma,  // ¶ÔÓ¦ weight
+		const std::vector<float>& gamma,  // å¯¹åº” weight
 		const std::vector<float>& beta,
 		const std::vector<float>& mean,
 		const std::vector<float>& variance);
-	// ×î´ó³Ø»¯²ãÇ°Ïò´«²¥
+	// æœ€å¤§æ± åŒ–å±‚å‰å‘ä¼ æ’­
 	std::vector<std::vector<std::vector<std::vector<float>>>> maxPool(
 		const std::vector<std::vector<std::vector<std::vector<float>>>>& input,
 		int pool_height, int pool_width);
@@ -51,19 +51,19 @@ private:
 	std::vector<std::vector<std::vector<std::vector<float>>>> reluLayer(
 		const std::vector<std::vector<std::vector<std::vector<float>>>>& input);
 
-	// ¾í»ı²ã²ÎÊı
+	// å·ç§¯å±‚å‚æ•°
 	std::vector<std::pair<int, int>> conv_arch;
 	int input_channels;
 	std::vector<std::vector<std::vector<std::vector<std::vector<float>>>>> conv_filters;
 	std::vector<std::vector<float>> conv_biases;
 
-	//¾í»ı²ãµÄBatchNorm²ÎÊı
+	//å·ç§¯å±‚çš„BatchNormå‚æ•°
 	std::vector<std::vector<float>> bn_gammas;
 	std::vector<std::vector<float>> bn_betas;
 	std::vector<std::vector<float>> bn_means;
 	std::vector<std::vector<float>> bn_vars;
 
-	// È«Á¬½Ó²ã²ÎÊı
+	// å…¨è¿æ¥å±‚å‚æ•°
 	std::vector<std::vector<float>> fc1_weights;
 	std::vector<float> fc1_biases;
 	std::vector<std::vector<float>> fc2_weights;

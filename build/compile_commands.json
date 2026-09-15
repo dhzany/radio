@@ -1,0 +1,86 @@
+[
+{
+  "directory": "C:/Users/dhzan/Desktop/C++code/build",
+  "command": "D:\\mingw\\MinGW\\bin\\g++.exe   -g -std=c++17 -finput-charset=UTF-8 -fexec-charset=UTF-8 -o CMakeFiles\\main.dir\\AppConfig.cpp.obj -c C:\\Users\\dhzan\\Desktop\\C++code\\AppConfig.cpp",
+  "file": "C:/Users/dhzan/Desktop/C++code/AppConfig.cpp",
+  "output": "CMakeFiles/main.dir/AppConfig.cpp.obj"
+},
+{
+  "directory": "C:/Users/dhzan/Desktop/C++code/build",
+  "command": "D:\\mingw\\MinGW\\bin\\g++.exe   -g -std=c++17 -finput-charset=UTF-8 -fexec-charset=UTF-8 -o CMakeFiles\\main.dir\\DataProcess.cpp.obj -c C:\\Users\\dhzan\\Desktop\\C++code\\DataProcess.cpp",
+  "file": "C:/Users/dhzan/Desktop/C++code/DataProcess.cpp",
+  "output": "CMakeFiles/main.dir/DataProcess.cpp.obj"
+},
+{
+  "directory": "C:/Users/dhzan/Desktop/C++code/build",
+  "command": "D:\\mingw\\MinGW\\bin\\g++.exe   -g -std=c++17 -finput-charset=UTF-8 -fexec-charset=UTF-8 -o CMakeFiles\\main.dir\\Model.cpp.obj -c C:\\Users\\dhzan\\Desktop\\C++code\\Model.cpp",
+  "file": "C:/Users/dhzan/Desktop/C++code/Model.cpp",
+  "output": "CMakeFiles/main.dir/Model.cpp.obj"
+},
+{
+  "directory": "C:/Users/dhzan/Desktop/C++code/build",
+  "command": "D:\\mingw\\MinGW\\bin\\g++.exe   -g -std=c++17 -finput-charset=UTF-8 -fexec-charset=UTF-8 -o CMakeFiles\\main.dir\\ModelLayerSize.cpp.obj -c C:\\Users\\dhzan\\Desktop\\C++code\\ModelLayerSize.cpp",
+  "file": "C:/Users/dhzan/Desktop/C++code/ModelLayerSize.cpp",
+  "output": "CMakeFiles/main.dir/ModelLayerSize.cpp.obj"
+},
+{
+  "directory": "C:/Users/dhzan/Desktop/C++code/build",
+  "command": "D:\\mingw\\MinGW\\bin\\g++.exe   -g -std=c++17 -finput-charset=UTF-8 -fexec-charset=UTF-8 -o CMakeFiles\\main.dir\\SEI.cpp.obj -c C:\\Users\\dhzan\\Desktop\\C++code\\SEI.cpp",
+  "file": "C:/Users/dhzan/Desktop/C++code/SEI.cpp",
+  "output": "CMakeFiles/main.dir/SEI.cpp.obj"
+},
+{
+  "directory": "C:/Users/dhzan/Desktop/C++code/build",
+  "command": "D:\\mingw\\MinGW\\bin\\g++.exe   -g -std=c++17 -finput-charset=UTF-8 -fexec-charset=UTF-8 -o CMakeFiles\\main.dir\\Simulation.cpp.obj -c C:\\Users\\dhzan\\Desktop\\C++code\\Simulation.cpp",
+  "file": "C:/Users/dhzan/Desktop/C++code/Simulation.cpp",
+  "output": "CMakeFiles/main.dir/Simulation.cpp.obj"
+},
+{
+  "directory": "C:/Users/dhzan/Desktop/C++code/build",
+  "command": "D:\\mingw\\MinGW\\bin\\g++.exe   -g -std=c++17 -finput-charset=UTF-8 -fexec-charset=UTF-8 -o CMakeFiles\\main.dir\\Utils.cpp.obj -c C:\\Users\\dhzan\\Desktop\\C++code\\Utils.cpp",
+  "file": "C:/Users/dhzan/Desktop/C++code/Utils.cpp",
+  "output": "CMakeFiles/main.dir/Utils.cpp.obj"
+},
+{
+  "directory": "C:/Users/dhzan/Desktop/C++code/build",
+  "command": "D:\\mingw\\MinGW\\bin\\g++.exe   -g -std=c++17 -finput-charset=UTF-8 -fexec-charset=UTF-8 -o CMakeFiles\\main.dir\\main.cpp.obj -c C:\\Users\\dhzan\\Desktop\\C++code\\main.cpp",
+  "file": "C:/Users/dhzan/Desktop/C++code/main.cpp",
+  "output": "CMakeFiles/main.dir/main.cpp.obj"
+},
+{
+  "directory": "C:/Users/dhzan/Desktop/C++code/build",
+  "command": "D:\\mingw\\MinGW\\bin\\g++.exe  @CMakeFiles/app_config_tests.dir/includes_CXX.rsp -g -std=c++17 -finput-charset=UTF-8 -fexec-charset=UTF-8 -o CMakeFiles\\app_config_tests.dir\\tests\\AppConfigTest.cpp.obj -c C:\\Users\\dhzan\\Desktop\\C++code\\tests\\AppConfigTest.cpp",
+  "file": "C:/Users/dhzan/Desktop/C++code/tests/AppConfigTest.cpp",
+  "output": "CMakeFiles/app_config_tests.dir/tests/AppConfigTest.cpp.obj"
+},
+{
+  "directory": "C:/Users/dhzan/Desktop/C++code/build",
+  "command": "D:\\mingw\\MinGW\\bin\\g++.exe  @CMakeFiles/app_config_tests.dir/includes_CXX.rsp -g -std=c++17 -finput-charset=UTF-8 -fexec-charset=UTF-8 -o CMakeFiles\\app_config_tests.dir\\AppConfig.cpp.obj -c C:\\Users\\dhzan\\Desktop\\C++code\\AppConfig.cpp",
+  "file": "C:/Users/dhzan/Desktop/C++code/AppConfig.cpp",
+  "output": "CMakeFiles/app_config_tests.dir/AppConfig.cpp.obj"
+},
+{
+  "directory": "C:/Users/dhzan/Desktop/C++code/build",
+  "command": "D:\\mingw\\MinGW\\bin\\g++.exe  @CMakeFiles/data_process_tests.dir/includes_CXX.rsp -g -std=c++17 -finput-charset=UTF-8 -fexec-charset=UTF-8 -o CMakeFiles\\data_process_tests.dir\\tests\\DataProcessTest.cpp.obj -c C:\\Users\\dhzan\\Desktop\\C++code\\tests\\DataProcessTest.cpp",
+  "file": "C:/Users/dhzan/Desktop/C++code/tests/DataProcessTest.cpp",
+  "output": "CMakeFiles/data_process_tests.dir/tests/DataProcessTest.cpp.obj"
+},
+{
+  "directory": "C:/Users/dhzan/Desktop/C++code/build",
+  "command": "D:\\mingw\\MinGW\\bin\\g++.exe  @CMakeFiles/data_process_tests.dir/includes_CXX.rsp -g -std=c++17 -finput-charset=UTF-8 -fexec-charset=UTF-8 -o CMakeFiles\\data_process_tests.dir\\DataProcess.cpp.obj -c C:\\Users\\dhzan\\Desktop\\C++code\\DataProcess.cpp",
+  "file": "C:/Users/dhzan/Desktop/C++code/DataProcess.cpp",
+  "output": "CMakeFiles/data_process_tests.dir/DataProcess.cpp.obj"
+},
+{
+  "directory": "C:/Users/dhzan/Desktop/C++code/build",
+  "command": "D:\\mingw\\MinGW\\bin\\g++.exe  @CMakeFiles/simulation_tests.dir/includes_CXX.rsp -g -std=c++17 -finput-charset=UTF-8 -fexec-charset=UTF-8 -o CMakeFiles\\simulation_tests.dir\\tests\\SimulationTest.cpp.obj -c C:\\Users\\dhzan\\Desktop\\C++code\\tests\\SimulationTest.cpp",
+  "file": "C:/Users/dhzan/Desktop/C++code/tests/SimulationTest.cpp",
+  "output": "CMakeFiles/simulation_tests.dir/tests/SimulationTest.cpp.obj"
+},
+{
+  "directory": "C:/Users/dhzan/Desktop/C++code/build",
+  "command": "D:\\mingw\\MinGW\\bin\\g++.exe  @CMakeFiles/simulation_tests.dir/includes_CXX.rsp -g -std=c++17 -finput-charset=UTF-8 -fexec-charset=UTF-8 -o CMakeFiles\\simulation_tests.dir\\Simulation.cpp.obj -c C:\\Users\\dhzan\\Desktop\\C++code\\Simulation.cpp",
+  "file": "C:/Users/dhzan/Desktop/C++code/Simulation.cpp",
+  "output": "CMakeFiles/simulation_tests.dir/Simulation.cpp.obj"
+}
+]
